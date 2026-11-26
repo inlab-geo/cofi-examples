@@ -3,15 +3,17 @@
 nbtest is a local, terminal-driven tool that runs the cofi-examples notebooks and checks whether they still
 reproduce their reference numbers and figures. It replaces `tools/run_notebooks/`.
 
-Status: design agreed 2026-11-25; slice 1 is implemented and slice 2A is approved. See `STATUS.md` for progress
-and open items.
+Status: design agreed 2026-11-25; slices 1 and 2A are implemented, slice 2B is in progress. See `STATUS.md` for
+progress and open items.
 A shared copy of this design (with a data-flow diagram) is at
 https://claude.ai/artifact/MPVJxUG6bSMCocTL1Yy6CN — this file is the source of truth if they differ.
 
 ## Use cases
 
-- **Maintainers** run all notebooks inside an Apptainer image (the reference environment), validate against the
-  references, and accept new references (`bless`) when a change is intended.
+- **Maintainers** usually run all notebooks inside an Apptainer image, validate against the references, and
+  accept new references (`bless`) when a change is intended. A notebook's reference environment is whichever
+  environment it was blessed in — normally the image, but blessing elsewhere must stay possible (e.g. when the
+  image has a CPU-specific build bug).
 - **An external user ("Bob")** has installed cofi locally, clones cofi-examples and wants one command that runs
   every notebook and tells him whether he gets the reference results. He has no Apptainer image and different
   package versions.
@@ -26,12 +28,12 @@ All commands go through the `./nbtest` wrapper at the repo root. Targets: `all`,
 | Command | Reads | Writes | Notes |
 | --- | --- | --- | --- |
 | `run` | original notebooks | `<name>.nbtest.ipynb` next to each original | Never modifies the original notebook. Refuses to overwrite a staged notebook with unpublished edits unless `--force`. Updates `state.json` and `REPORT.md` after every notebook. |
-| `validate` | staged notebooks, `references/` | annotations in staged notebooks, `diffs/`, `state.json`, `REPORT.md` | `--run` runs first. `--strict` makes `changed` a failure in local mode. |
-| `bless` | staged notebooks | `references/` | Image mode only. Refuses notebooks whose last run failed. Never commits. |
+| `validate` | staged notebooks, `references/` | annotations in staged notebooks, `diffs/`, `state.json`, `REPORT.md` | `--run` runs first. `--strict` makes `changed` a failure even when the environment differs from the notebook's reference environment. |
+| `bless` | staged notebooks | `references/` | Any mode. Records the staged copy's environment ID with each blessed notebook. Refuses notebooks whose last run did not end `ok` and staged copies without provenance. Never commits. |
 | `publish` | staged notebooks | original notebooks | Both modes. Strips nbtest annotations and tags, stamps mode + environment fingerprint id into notebook metadata, copies over the original. Refuses if the original changed since `run`. Never commits. |
 | `report` | `state.json` | `REPORT.md` | Rebuilds the report without running anything. |
 | `mode` | `.local.json` | `.local.json` | `mode local`, `mode image [path.sif]`, `mode` shows the current mode. |
-| `env` | current environment | stdout | `--diff` compares with `references/environment.json`. |
+| `env` | current environment | stdout | `--diff` compares with the reference environments in `references/environments/`. |
 
 Typical use:
 
@@ -45,16 +47,18 @@ $ ./nbtest publish examples/fmm_tomography
 
 ## Modes
 
-- **local** (default): runs in the Python environment nbtest is started from. Loose tolerances. `bless` refused.
-  A notebook whose required top-level package is not installed is `skipped (missing: …)`.
-- **image**: every command runs inside an Apptainer image via `apptainer exec`. Strict tolerances. `bless` allowed.
+- **local** (default): runs in the Python environment nbtest is started from.
+- **image**: every command runs inside an Apptainer image via `apptainer exec`.
+- Mode only says where notebooks execute. It does not decide tolerances or whether `bless` is allowed — the
+  environment ID does (see "Environment fingerprint" and "What is compared") — so nbtest records it but does not
+  verify it.
 - `mode image <path.sif>` stores the path in `tools/nbtest/.local.json` (gitignored, per clone). `mode image`
   without a path reuses it; if none is stored or the file is gone it asks once; with no terminal it errors with
   instructions.
 - Every command prints a banner, e.g. `nbtest mode: image (/path/inlab.sif)` or
   `nbtest mode: local (Python 3.14.10, cofi 0.2.12)`.
-- The reference image is whatever `.sif` was used to bless; nbtest records its name and sha256 (computed at bless
-  time only) and does not care how it was built. Building images is outside nbtest.
+- When blessing in image mode, nbtest records the `.sif` name and sha256 (computed at bless time only) in the
+  environment document; it does not care how the image was built. Building images is outside nbtest.
 - Mode handling, the prompt and `apptainer exec` live in the shell wrapper, so nbtest never depends on the host
   Python in image mode. Everything else runs as `python -m cofi_nbtest` inside the chosen environment.
 
@@ -80,7 +84,7 @@ Committed in `tools/nbtest/references/`, mirroring repo paths, one folder per no
 
 ```
 references/
-├── environment.json                         # environment the references were blessed in
+├── environments/<id>.json                   # each environment some notebook was blessed in
 └── examples/fmm_tomography/fmm_tomography/
     ├── values.json                          # numbers per cell
     ├── cells.json                           # per code cell: id, position, source hash, first line,
@@ -88,12 +92,15 @@ references/
     └── fig_<cell>_<n>.png                   # figures, downscaled (about 400 px wide; open question)
 ```
 
+- Each notebook's references record the environment ID they were blessed in (in `cells.json`). Re-blessing one
+  notebook in another environment changes only that notebook's reference environment.
 - Compact extracts rather than full notebook copies: ~5–8 MB for all ~200 figures versus 48 MB, readable diffs.
 - The published notebooks on GitHub/Colab still show full outputs; they are independent of the references.
 
 ## Environment fingerprint (`environment.json`)
 
-Written for every run (`tools/nbtest/state/`, local) and committed with the references on bless. Contains:
+Written for every run (`tools/nbtest/state/environment.json`, local) and committed on bless as
+`references/environments/<id>.json`. Contains:
 
 - Python version and interpreter path; OS release, kernel, architecture, CPU
 - container: Apptainer or not, `.sif` path, sha256 (bless time only)
@@ -103,7 +110,16 @@ Written for every run (`tools/nbtest/state/`, local) and committed with the refe
 - BLAS/LAPACK backend and thread counts in effect (`threadpoolctl` if available); relevant env vars
 - matplotlib version, backend, FreeType version, default font
 - cofi-examples commit + dirty flag; cofi version
-- a short fingerprint id over the version-sensitive parts, e.g. `env-3f9a1c`
+- the environment ID, e.g. `env-3f9a1c2b7d40`
+
+The **environment ID** is a hash over what can change a notebook's numbers or figures while the notebook itself is
+unchanged: Python implementation and version; OS family and CPU architecture; every installed distribution and
+version; cofi's version, VCS commit and source commit/dirty flag; BLAS/LAPACK libraries, versions, runtime CPU
+kernel and thread counts in effect; matplotlib and FreeType versions. It excludes the cofi-examples commit and dirty
+flag (the code under test, not the environment), paths, host names, the host kernel release (inside a container it
+is the host's), CPU count, mode, image path and the matplotlib backend of nbtest's own process (the kernel always
+uses the inline backend). The same environment must keep the same ID across commits, notebook edits and shell
+variables such as `MPLBACKEND`.
 
 `env --diff` and the top of `REPORT.md` show only what differs from the reference.
 
@@ -113,7 +129,7 @@ Everything a notebook produces, by default: numbers in outputs, figures, errors,
 
 - **Cell matching:** by source hash and position; cell ids are only a hint, because nbformat assigns random ids
   when reading the 15 notebooks still in nbformat 4.4. Cells whose code changed are still compared and labelled
-  "edited cell"; their differences are shown but do not count as failures in image mode.
+  "edited cell"; their differences are shown but do not count as failures, even in the reference environment.
 - **Opt-out:** Jupyter cell tag `nbtest-skip` (in `metadata.tags`): the cell runs, its outputs are not compared.
   The report counts skipped cells.
 - **Numbers:** text outputs are tokenised into words and numbers and aligned against the reference with a diff
@@ -126,19 +142,20 @@ Everything a notebook produces, by default: numbers in outputs, figures, errors,
   physical results in travel-time and receiver-function examples.
 - **Figures:** a change of image size is reported as a difference in its own right; images are resized to a common
   size and compared with matplotlib's `compare_images` (RMS on 0–255).
-- **Tolerances:** fixed defaults per mode, no per-notebook configuration unless real runs show a need.
+- **Tolerances:** fixed defaults, strict when the current environment ID equals the notebook's reference
+  environment ID and loose otherwise; no per-notebook configuration unless real runs show a need.
 
-| | Image mode | Local mode |
+| | Same environment as reference | Different environment |
 | --- | --- | --- |
 | Numbers `rtol` / `atol` (`numpy.isclose` rule) | 1e-9 / 1e-12 | 1e-3 / 1e-8 |
 | Figures, RMS | 0.5 | 10 |
 
 ## Statuses
 
-| What happened | Image mode | Local mode |
+| What happened | Same environment as reference | Different environment |
 | --- | --- | --- |
 | Notebook raised an error | failed | failed |
-| Required package not installed | failed | skipped (missing: …) |
+| Required package not installed | cannot happen (same packages) | skipped (missing: …) |
 | Figure or output added or removed | failed (structure changed) | failed (structure changed) |
 | Number or figure beyond tolerance | changed, counts as failure | changed, warning |
 | New warning on stderr | reported | reported |
@@ -150,8 +167,8 @@ Everything a notebook produces, by default: numbers in outputs, figures, errors,
   kernel is verified to run nbtest's own Python). Any other `ModuleNotFoundError` is a failure: a typo
   (`numpyy`), a deleted local helper module, or a submodule of an installed package (e.g. `cofi.xyz`).
 - `validate` exits 0 if nothing failed, 1 otherwise.
-- Sampler notebooks get no special handling. After the first bless, validating again in the same image reveals
-  non-deterministic notebooks; fix with a seed or `nbtest-skip`.
+- Sampler notebooks get no special handling. After the first bless, validating again in the same environment
+  reveals non-deterministic notebooks; fix with a seed or `nbtest-skip`.
 
 ## Reviewing and fixing failures
 
@@ -247,14 +264,14 @@ testing them); per-notebook tolerances, statistical sampler checks, named `recor
 | --- | --- |
 | Local, terminal tool; no CI | The team cannot afford CI time for these notebooks. |
 | Apptainer only, no Docker | The team uses Apptainer; image choice is just a `.sif` path. |
-| Reference image = the `.sif` used to bless, recorded by name + sha256 | Keeps nbtest independent of how images are built; `.def` issues are handled elsewhere. |
+| Reference image = the `.sif` used to bless, recorded by name + sha256 (superseded 2026-11-26: the reference is the blessed environment ID; the `.sif` name + sha256 are still recorded in image mode) | Keeps nbtest independent of how images are built; `.def` issues are handled elsewhere. |
 | `nbtest mode local|image`, remembered in `.local.json` | Local by default for Bob; image is handy for maintainers; banner prevents surprises. |
 | References committed in git, separate from the notebooks | Bob must be able to validate after cloning; notebooks are actively edited, so they cannot be the reference. |
 | Compact extracts instead of full notebook copies | Repo size (already ~464 MB packed) and readable diffs. |
 | `environment.json` is the only provenance | Mismatches are almost always caused by updated Python packages; it records exactly that. |
 | Everything compared; `nbtest-skip` cell tag to opt out | Opt-out lives in the notebook, not a config file. |
-| Fixed tolerances per mode, no config | Avoid over-engineering until real runs show a need. |
-| `changed` is a warning in local mode, failure in image mode | Differences are expected with other package versions. |
+| Fixed tolerances per mode, no config (per environment match since 2026-11-26) | Avoid over-engineering until real runs show a need. |
+| `changed` is a warning in local mode, failure in image mode (superseded 2026-11-26: failure in the notebook's reference environment, warning elsewhere) | Differences are expected with other package versions. |
 | Figure/output added or removed always fails | Usually a silently broken plot cell. |
 | Staged copy next to the original, annotated in place | Users review and fix directly in the staged notebook; relative paths keep working. |
 | `publish` in both modes, stamped | Does not block anyone; makes the origin of published outputs visible. |
@@ -278,3 +295,5 @@ testing them); per-notebook tolerances, statistical sampler checks, named `recor
 | Slice 2A review hardening: re-check staged hashes at atomic replacement, update trusted provenance only after a write, preserve unknown record fields, ignore repeat Ctrl-C during cleanup (2026-11-26) | Prevents mid-run edits and stale original/staged pairs from becoming trusted, keeps additive future state compatible, and preserves accurate interrupted state. |
 | State-format evolution: additive fields keep schema 1; breaking versions ship a migration and never instruct users to delete state (2026-11-26) | State is the only evidence distinguishing generated staged copies from unpublished edits. Deleting it turns safe recovery into a destructive `--force` guess. |
 | Ceres image preflight passed (2026-11-26): Fedora 42 image has Git and resolves both directories of the linked worktree through the default home bind | Tracked side effects, including vtem_max's `.npy`, remain detectable without a special Git bind for the agreed Ceres layout. Recheck if the worktree moves outside the bound home. |
+| Reference environment = the environment each notebook was blessed in, identified by its environment ID; `bless` allowed in any mode; strict tolerances and `changed`-as-failure apply when the current environment ID matches the notebook's reference, loose otherwise; mode only says where notebooks execute and is not verified (2026-11-26) | Apptainer is the expected reference but must not be the only one: a CPU-specific build bug in the image would otherwise block blessing new results. Per-notebook environment IDs allow re-blessing one notebook elsewhere. |
+| The environment ID covers only what can change results while notebooks are unchanged; it excludes the cofi-examples commit/dirty flag, paths, host kernel release, mode, image path and nbtest's own matplotlib backend (2026-11-26) | Measured on the 2B.1 draft: a notebook edit, an unrelated commit or `MPLBACKEND` in the shell each changed the ID of an unchanged environment, which would make every commit look like a new reference environment. |

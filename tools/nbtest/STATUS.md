@@ -113,8 +113,9 @@ optional extensions to its acceptance matrix; they do not block Slice 2B.
 
 ## Slice 2B: mode and environment provenance (STARTED 2026-11-26)
 
-No 2B code is written yet. Environment behavior must be measured before the wrapper and state interfaces are
-changed.
+The 2B.1 code is drafted and uncommitted. On 2026-11-26 the maintainer changed the reference model (see the
+`DESIGN.md` decision log): the reference is the environment each notebook was blessed in, not Apptainer. The draft
+must be amended as listed under "Required changes to the 2B.1 draft" before review.
 
 **Required Fedora/image preflight — first gate**
 
@@ -136,8 +137,9 @@ changed.
 - The notebook record gains `mode` and `environment_id` only when `staged_written` is true, alongside the paired
   original/staged hashes. A failed, interrupted or conflicted no-write attempt must preserve all four provenance
   values from the older staged copy.
-- Future `bless` must require staged provenance from image mode and the selected reference environment; local or
-  provenance-free staged copies are refused.
+- Future `bless` accepts staged copies from any mode but requires complete provenance (original/staged hashes,
+  mode, environment ID); provenance-free copies are refused. Each blessed notebook records its staged copy's
+  environment ID (decided 2026-11-26; replaces "image mode only").
 
 **First gate passed on Ceres (2026-11-26).** Host: Rocky Linux 8.10 with Apptainer 1.5.4. Image:
 `/home/kitc/inlab-apptainer/inlab.sif`. Inside the image: Fedora 42 x86_64, Git 2.54.0, Python 3.13.13 and cofi
@@ -153,10 +155,13 @@ Fedora image `@smoke` run.
 **In scope**
 
 - One runtime context per command: mode (`local` by default, `image` only when explicitly supplied), optional
-  image path, complete environment document and stable short environment ID.
+  image path, complete environment document and stable short environment ID. Mode is descriptive only: it is
+  recorded but not verified, and it gates nothing.
 - Atomically write the latest document to `tools/nbtest/state/environment.json`. It records Python, OS/kernel/
   architecture, installed distributions, cofi and cofi-examples Git provenance where available, threading/BLAS
-  details and matplotlib/FreeType details. Machine-specific paths are recorded but excluded from the stable ID.
+  details and matplotlib/FreeType details. The environment ID follows `DESIGN.md` ("Environment fingerprint"):
+  it excludes the cofi-examples commit/dirty flag, paths, host kernel release, mode, image path and the
+  matplotlib backend of nbtest's own process.
 - `begin_run` receives mode and environment ID; neither is hard-coded in state.
 - A successfully written staged copy records `mode` and `environment_id` with its paired original/staged hashes
   in both state and notebook metadata. A no-write attempt preserves the older provenance quartet.
@@ -174,6 +179,8 @@ image hashing, validation, blessing and publishing.
 3. `report` regenerates byte for byte with site packages disabled.
 4. Direct Ceres image run records `image`, the Fedora fingerprint and matching staged provenance; Git side-effect
    information remains available.
+5. The environment ID stays the same after a notebook edit, an unrelated cofi-examples commit and with
+   `MPLBACKEND` set in the shell, and changes when an installed package version changes.
 
 **Implementation status (2026-11-26): code written, uncommitted pending review**
 
@@ -189,6 +196,22 @@ image hashing, validation, blessing and publishing.
   and a byte-reproducible report under `python -S`.
 - Remaining gate: review and approval to commit/push the code, then direct Ceres image execution using the private
   `NBTEST_MODE=image`/`NBTEST_IMAGE_PATH` interface.
+
+**Required changes to the 2B.1 draft (review 2026-11-26)**
+
+Measured on a copy of the draft in fresh processes: the ID was stable for an unchanged environment, but a tracked
+notebook edit, an unrelated commit and `MPLBACKEND=agg` in the shell each produced a different ID.
+
+1. Remove from the ID: the cofi-examples commit and dirty flag, mode, `system.release` and the matplotlib
+   backend. Keep them in the document.
+2. Drop the NumPy build-configuration block; threadpoolctl plus the thread variables are what `DESIGN.md` asks
+   for. Keep threadpoolctl's runtime CPU kernel in the ID (see open question 2).
+3. Move the `os.environ` changes (determinism variables, private `MPLCONFIGDIR`) out of
+   `collect_runtime_context` into kernel setup in `kernel.py`; collection should only read.
+4. Pass the runtime context instead of threading `mode` and `environment_id` positionally through
+   `run_notebook`, `_run`, `_write_staged`, `begin_run` and `record_result`.
+5. No container check for `NBTEST_MODE=image`: mode no longer gates `bless`, and the document records Apptainer
+   detection independently.
 
 ## Slice 1: `run` creates staged notebooks (DONE 2026-11-25, commit `b063399`)
 
@@ -302,6 +325,9 @@ Later, image mode only: the vtem_max pair `three_survey_lines_latin_hypercube_sa
 
 1. **Reference figure resolution** — 400 px downscaled vs full resolution (~40 MB more). Asked as a comment in the
    shared design doc; not answered yet.
+2. **CPU kernel in the environment ID** — included for now, so the same image on a different CPU type counts as a
+   different environment and gets loose tolerances. Revisit if validating one image on two CPU types gives
+   identical results.
 
 ## `dependencies.txt` (agreed 2026-11-25)
 
