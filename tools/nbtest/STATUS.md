@@ -182,25 +182,33 @@ image hashing, validation, blessing and publishing.
 5. The environment ID stays the same after a notebook edit, an unrelated cofi-examples commit and with
    `MPLBACKEND` set in the shell, and changes when an installed package version changes.
 
-**Implementation status (2026-11-26): code written, uncommitted pending review**
+**Implementation status (2026-11-27): code written, uncommitted pending review**
 
-- Added deterministic environment collection and atomic `state/environment.json`: Python, OS/kernel/architecture,
-  installed distributions, cofi/repository Git provenance, deterministic thread settings, NumPy BLAS/LAPACK
-  build details, threadpoolctl data where available, and matplotlib/FreeType details.
-- Machine-specific paths are retained for diagnosis but excluded from the ID. Package and mode changes alter the
-  ID. Raw installation URLs are not retained.
-- `begin_run` receives mode/environment ID; written staged notebooks carry the same values in state and metadata.
-  No-write simulation preserved the older hash/mode/environment quartet and unknown future fields.
-- Local macOS ARM64 acceptance: repeated collection produced a stable ID and byte-identical document; a real
-  notebook run had matching IDs in all four locations, matching staged hash, local Accelerate BLAS/LAPACK data,
-  and a byte-reproducible report under `python -S`.
+- Added read-only environment collection and atomic `state/environment.json`: Python, OS distribution/host kernel/
+  architecture, installed distribution versions and resolved VCS commits, cofi/repository Git provenance,
+  deterministic thread settings, threadpoolctl runtime data, and matplotlib/FreeType/resolved-font details. Raw
+  installation URLs are not retained.
+- The ID excludes machine paths, mode/image path, cofi-examples Git state, host kernel release and nbtest's parent
+  matplotlib backend. It includes installed versions/resolved commits, CPU architecture/runtime kernel, thread
+  counts, cofi source state, matplotlib/FreeType and the resolved default font.
+- Determinism variables and private `MPLCONFIGDIR` are applied and restored by a scoped kernel-layer context;
+  collection does not mutate the process environment. One runtime-context object carries mode and environment ID
+  through run, state and staged-metadata writes.
+- Written staged notebooks carry the same mode/environment values in state and metadata. No-write simulation
+  preserved the older hash/mode/environment quartet and unknown future fields.
+- Local macOS ARM64 acceptance: repeated collection was stable; fresh `cofCon` processes in local mode, image-
+  labelled mode and with `MPLBACKEND=agg` all produced `env-e80663d411ca`; a package-version change changed the
+  ID. A real tutorial run reached the deliberate 120-second timeout and wrote matching provenance in all four
+  locations, a matching staged hash, available side effects and a byte-reproducible report under `python -S`.
 - Remaining gate: review and approval to commit/push the code, then direct Ceres image execution using the private
   `NBTEST_MODE=image`/`NBTEST_IMAGE_PATH` interface.
 
-**Required changes to the 2B.1 draft (review 2026-11-26)**
+**Required changes to the 2B.1 draft (review 2026-11-26; completed locally 2026-11-27)**
 
 Measured on a copy of the draft in fresh processes: the ID was stable for an unchanged environment, but a tracked
 notebook edit, an unrelated commit and `MPLBACKEND=agg` in the shell each produced a different ID.
+
+All five corrections below are present in the current uncommitted code and covered by the local acceptance above.
 
 1. Remove from the ID: the cofi-examples commit and dirty flag, mode, `system.release` and the matplotlib
    backend. Keep them in the document.
