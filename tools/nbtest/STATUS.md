@@ -197,7 +197,7 @@ image hashing, validation, blessing and publishing.
 - Written staged notebooks carry the same mode/environment values in state and metadata. No-write simulation
   preserved the older hash/mode/environment quartet and unknown future fields.
 - Local macOS ARM64 acceptance: repeated collection was stable; fresh `cofCon` processes in local mode, image-
-  labelled mode and with `MPLBACKEND=agg` all produced `env-28bdab5f4456`; a package-version change changed the
+  labelled mode and with `MPLBACKEND=agg` all produced `env-971242d366af`; a package-version change changed the
   ID. A real tutorial run reached the deliberate 120-second timeout and wrote matching provenance in all four
   locations, a matching staged hash, available side effects and a byte-reproducible report under `python -S`.
 - Remaining gate: review and approval to commit/push the code, then direct Ceres image execution using the private
