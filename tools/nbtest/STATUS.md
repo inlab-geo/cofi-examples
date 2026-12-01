@@ -7,7 +7,8 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
 - Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
   `e202d01`. These commits are pushed to `origin/nbtest`. The Ceres image smoke run and 2B.1 provenance
-  inspection are complete; the current image has a confirmed FMM library lookup failure under isolation.**
+  inspection are complete; the current image has a confirmed FMM library lookup failure under isolation.
+  Upstream repair branches are prepared; the replacement Ceres SIF and smoke run remain.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
@@ -180,8 +181,9 @@ check found `libfm2d.cpython-313-x86_64-linux-gnu.so` in
 that this search directory and the library directory match. Repeating the probe with the exact smoke settings
 showed the lookup changing to `/opt/sphinx-venv/lib64/python3.13/site-packages/pyfm2d/`, with no matching `.so`,
 while Python loaded `pyfm2d` from `/usr/local/lib64/python3.13/site-packages/pyfm2d/`. The direct import raised
-the same `StopIteration`. This confirms the lookup defect under isolation; the notebook's `python3` kernel spec
-uses a generic `python` command, so its resolved interpreter should still be checked in the repaired smoke run.
+the same `StopIteration`. This confirms the lookup defect under isolation. The notebook's ordinary `python3`
+kernelspec uses a generic `python` command, but nbtest registers a private kernelspec using its own
+`sys.executable`, so this generic command did not cause the failure.
 
 The run completed in 2m 04s with exit 1. Its state recorded mode `image`, environment ID `env-c45ce0c80b58`, and
 Apptainer detection. The run ID matched `state/environment.json`; all seven staged files matched their recorded
@@ -189,6 +191,15 @@ SHA-256 hashes and their state/metadata mode and environment IDs. Side-effect in
 side effects recorded. Git remained clean. This verifies the 2B.1 Fedora execution and provenance path, including
 failure recording; it does not make this image an approved reference environment. The image needs a self-contained
 interpreter under isolation and a corrected FMM library lookup before an authoritative all-green run.
+
+**Repair prepared (2026-12-01):** `inlab-geo/pyfm2d` branch `codex/pyfm2d-library-path` (commit `f16932f`)
+locates `libfm2d` beside `fastmarching.py`. A local macOS compiled-library import passed even when
+`site.getsitepackages()` was deliberately pointed elsewhere; the full Fedora notebook remains untested.
+`inlab-geo/inlab-apptainer` branch `codex/nbtest-reference-image` (commit `e3bab4d`) pins that pyfm2d commit,
+installs `python-dateutil` directly into `/opt/sphinx-venv`, and adds an isolated import check to `%test`.
+Both branches are pushed. This session cannot authenticate to Ceres, so no replacement SIF has been built or
+accepted. Build from the reviewed image definition on Ceres, inspect the build test and rerun `@smoke` in the
+isolated `nbtest` worktree before approving its environment ID.
 
 ### Slice 2B.1: runtime context and provenance
 
