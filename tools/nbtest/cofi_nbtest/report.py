@@ -52,6 +52,7 @@ def render_report(root: Path, state: Dict[str, Any]) -> str:
         "",
         f"- Run: `{_escape(run.get('id'))}`",
         f"- Mode: `{_escape(run.get('mode'))}`",
+        f"- Environment: `{_escape(run.get('environment_id')) or '—'}`",
         f"- State: `{_escape(run.get('status'))}`",
         f"- Started: {_escape(run.get('started'))}",
         f"- Finished: {_escape(run.get('finished')) or '—'}",

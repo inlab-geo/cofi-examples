@@ -8,6 +8,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from cofi_nbtest import __version__
 from cofi_nbtest.discover import staged_path
+from cofi_nbtest.environment import RuntimeContext
 from cofi_nbtest.fileio import atomic_write_text
 
 SCHEMA_VERSION = 1
@@ -129,12 +130,14 @@ def begin_run(
     prerequisites: Set[Path],
     root: Path,
     timeout_s: int,
+    context: RuntimeContext,
 ) -> str:
     started = datetime.now(timezone.utc)
     run_id = started.strftime("%Y%m%dT%H%M%S.%fZ")
     state["last_run"] = {
         "id": run_id,
-        "mode": "local",
+        "mode": context.mode,
+        "environment_id": context.environment_id,
         "status": "running",
         "started": started.isoformat(timespec="seconds"),
         "finished": None,
@@ -166,6 +169,7 @@ def record_result(
     state: Dict[str, Any],
     root: Path,
     result: Any,
+    context: RuntimeContext,
 ) -> None:
     relative = result.path.relative_to(root).as_posix()
     _run_entry(state, relative)["status"] = result.status
@@ -189,11 +193,15 @@ def record_result(
             raise StateError("internal state error: staged notebook was written without a hash")
         record["original_sha256"] = result.original_sha256
         record["staged_sha256"] = result.staged_sha256
+        record["mode"] = context.mode
+        record["environment_id"] = context.environment_id
     else:
-        # Keep provenance paired: an older trusted staged file retains the hash of the original it
+        # Keep provenance paired: an older staged file retains the hashes, mode and environment it
         # was actually built from. Latest-attempt details above may still be refreshed.
         record.setdefault("original_sha256", None)
         record.setdefault("staged_sha256", None)
+        record.setdefault("mode", None)
+        record.setdefault("environment_id", None)
     state["notebooks"][relative] = record
 
 

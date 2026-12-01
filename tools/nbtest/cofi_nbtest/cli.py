@@ -53,8 +53,16 @@ def _print_side_effects(effects: List[Dict[str, Any]]) -> None:
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
+    from cofi_nbtest.kernel import runtime_environment
+
+    with runtime_environment(ROOT):
+        return _cmd_run_in_environment(args)
+
+
+def _cmd_run_in_environment(args: argparse.Namespace) -> int:
     from cofi_nbtest.discover import TargetError, resolve_targets, staged_path
     from cofi_nbtest.effects import EffectsError, compare_snapshots, snapshot_folder
+    from cofi_nbtest.environment import RuntimeContextError, collect_runtime_context, write_environment
     from cofi_nbtest.kernel import private_kernel
     from cofi_nbtest.runner import Interrupted, run_notebook
     from cofi_nbtest.state import (
@@ -73,7 +81,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         notebooks, prerequisites = resolve_targets(ROOT, args.targets)
         state = load_state(ROOT)
         expected_staged, forced = preflight_staged(ROOT, state, notebooks, args.force)
-    except (TargetError, StateError) as exc:
+        context = collect_runtime_context(ROOT)
+    except (RuntimeContextError, TargetError, StateError) as exc:
         print(f"nbtest: {exc}", file=sys.stderr)
         return 2
 
@@ -83,10 +92,26 @@ def _cmd_run(args: argparse.Namespace) -> int:
             print(f"  {path.relative_to(ROOT).as_posix()}")
         print()
 
-    print(f"nbtest mode: local (Python {sys.version.split()[0]} at {sys.executable}, cofi {_version('cofi')})")
+    mode_detail = (
+        f"{context.mode} ({context.image_path})" if context.mode == "image" else context.mode
+    )
+    print(
+        f"nbtest mode: {mode_detail} "
+        f"(Python {sys.version.split()[0]} at {sys.executable}, cofi {_version('cofi')}, "
+        f"{context.environment_id})"
+    )
     print(f"{len(notebooks)} notebook(s), timeout {args.timeout} s per notebook\n")
 
-    begin_run(state, args.targets, notebooks, prerequisites, ROOT, args.timeout)
+    write_environment(ROOT, context.environment)
+    begin_run(
+        state,
+        args.targets,
+        notebooks,
+        prerequisites,
+        ROOT,
+        args.timeout,
+        context,
+    )
     width = len(str(len(notebooks)))
     counts = {"ok": 0, "failed": 0, "timeout": 0, "skipped": 0}
     t0 = time.monotonic()
@@ -118,10 +143,16 @@ def _cmd_run(args: argparse.Namespace) -> int:
                     kernel_name,
                     args.timeout,
                     expected_staged[nb],
+                    context,
                 )
                 # Trust the staged file as soon as execution returns. If side-effect inspection is
                 # interrupted afterwards, the completed result is still recorded accurately.
-                record_result(state, ROOT, result)
+                record_result(
+                    state,
+                    ROOT,
+                    result,
+                    context,
+                )
                 current = None
                 counts[result.status] += 1
                 effects: List[Dict[str, Any]] = []

@@ -1,0 +1,360 @@
+"""Runtime mode and reproducible environment provenance for one nbtest command."""
+
+import hashlib
+import importlib.metadata
+import json
+import os
+import platform
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, Optional
+from urllib.parse import unquote, urlparse
+
+from cofi_nbtest.fileio import atomic_write_text
+
+ENVIRONMENT_SCHEMA_VERSION = 1
+ENVIRONMENT_RELATIVE = Path("tools") / "nbtest" / "state" / "environment.json"
+THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "PYTHONHASHSEED",
+)
+
+
+class RuntimeContextError(Exception):
+    """The requested runtime mode is invalid or incomplete."""
+
+
+@dataclass(frozen=True)
+class RuntimeContext:
+    mode: str
+    image_path: Optional[str]
+    environment_id: str
+    environment: Dict[str, Any]
+
+
+def _run_git(path: Path, *args: str) -> Optional[str]:
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(path), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return completed.stdout.strip()
+
+
+def _git_provenance(path: Path) -> Dict[str, Any]:
+    commit = _run_git(path, "rev-parse", "HEAD")
+    dirty_output = _run_git(path, "status", "--porcelain")
+    return {
+        "path": str(path.resolve()),
+        "commit": commit,
+        "dirty": None if dirty_output is None else bool(dirty_output),
+    }
+
+
+def _canonical_name(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _os_release() -> Dict[str, str]:
+    try:
+        release = platform.freedesktop_os_release()
+    except (AttributeError, OSError, ValueError):
+        return {}
+    return {
+        key: release[key]
+        for key in ("ID", "ID_LIKE", "NAME", "VERSION_ID", "PRETTY_NAME")
+        if key in release
+    }
+
+
+def _packages() -> Dict[str, Dict[str, Any]]:
+    entries = []
+    for distribution in importlib.metadata.distributions():
+        try:
+            name = distribution.metadata.get("Name")
+            if not name:
+                continue
+            item: Dict[str, Any] = {"version": distribution.version}
+        except (OSError, UnicodeError):
+            continue
+        try:
+            direct_url_text = distribution.read_text("direct_url.json")
+            if direct_url_text:
+                direct_url = json.loads(direct_url_text)
+                vcs_info = direct_url.get("vcs_info") if isinstance(direct_url, dict) else None
+                if isinstance(vcs_info, dict):
+                    item["vcs_info"] = {
+                        key: vcs_info.get(key)
+                        for key in ("vcs", "commit_id", "requested_revision")
+                    }
+        except (json.JSONDecodeError, OSError, UnicodeError):
+            pass
+        entries.append((_canonical_name(name), item))
+    # Canonical-name collisions are broken deterministically without retaining installation paths.
+    entries.sort(key=lambda entry: (entry[0], json.dumps(entry[1], sort_keys=True)))
+    return dict(entries)
+
+
+def _cofi_provenance() -> Dict[str, Any]:
+    result: Dict[str, Any] = {
+        "version": None,
+        "installation": None,
+        "source_path": None,
+        "source_git": None,
+    }
+    try:
+        distribution = importlib.metadata.distribution("cofi")
+    except importlib.metadata.PackageNotFoundError:
+        return result
+
+    try:
+        result["version"] = distribution.version
+        direct_url_text = distribution.read_text("direct_url.json")
+    except (OSError, UnicodeError):
+        return result
+    if not direct_url_text:
+        return result
+    try:
+        direct_url = json.loads(direct_url_text)
+    except json.JSONDecodeError:
+        return result
+    if not isinstance(direct_url, dict):
+        return result
+
+    dir_info = direct_url.get("dir_info")
+    dir_info = dir_info if isinstance(dir_info, dict) else {}
+    result["installation"] = {
+        "editable": bool(dir_info.get("editable")),
+        "vcs_info": direct_url.get("vcs_info"),
+    }
+    url = direct_url.get("url")
+    if isinstance(url, str) and url.startswith("file:"):
+        parsed = urlparse(url)
+        source = Path(unquote(parsed.path))
+        if source.exists():
+            result["source_path"] = str(source.resolve())
+            result["source_git"] = _git_provenance(source)
+    return result
+
+
+def _threading() -> Dict[str, Any]:
+    pools = []
+    pool_error = None
+    try:
+        import numpy
+
+        numpy.dot(numpy.ones(1), numpy.ones(1))
+    except Exception:
+        pass
+    try:
+        from threadpoolctl import threadpool_info
+
+        pools = threadpool_info()
+    except Exception as exc:
+        pool_error = type(exc).__name__
+    pools.sort(
+        key=lambda pool: tuple(
+            str(pool.get(key, ""))
+            for key in ("user_api", "internal_api", "prefix", "version", "filepath")
+        )
+    )
+    return {
+        "environment": {name: os.environ.get(name) for name in THREAD_ENV_VARS},
+        "pools": pools,
+        "pool_error": pool_error,
+    }
+
+
+def _matplotlib() -> Dict[str, Any]:
+    result: Dict[str, Any] = {
+        "version": None,
+        "backend": None,
+        "freetype": None,
+        "default_font": None,
+        "error": None,
+    }
+    try:
+        import matplotlib
+        from matplotlib import font_manager, ft2font
+    except Exception as exc:
+        result["error"] = type(exc).__name__
+        return result
+
+    families = list(matplotlib.rcParams.get("font.family", []))
+    default_font: Dict[str, Any] = {
+        "families": families,
+        "name": None,
+        "path": None,
+        "sha256": None,
+        "error": None,
+    }
+    try:
+        font_path = font_manager.findfont(font_manager.FontProperties())
+        default_font["path"] = font_path
+        default_font["sha256"] = hashlib.sha256(Path(font_path).read_bytes()).hexdigest()
+        default_font["name"] = font_manager.FontProperties(fname=font_path).get_name()
+    except Exception as exc:
+        default_font["error"] = type(exc).__name__
+    result.update(
+        {
+            "version": matplotlib.__version__,
+            "backend": str(matplotlib.get_backend()),
+            "freetype": getattr(ft2font, "__freetype_version__", None),
+            "default_font": default_font,
+        }
+    )
+    return result
+
+
+def _stable_threading(threading: Dict[str, Any]) -> Dict[str, Any]:
+    keys = ("user_api", "internal_api", "num_threads", "prefix", "version", "architecture")
+    pools = [
+        {key: pool.get(key) for key in keys}
+        for pool in threading.get("pools", [])
+        if isinstance(pool, dict)
+    ]
+    pools.sort(key=lambda pool: tuple(str(pool.get(key, "")) for key in keys))
+    return {
+        "environment": threading.get("environment", {}),
+        "pools": pools,
+        "pool_error": threading.get("pool_error"),
+    }
+
+
+def _stable_matplotlib(matplotlib: Dict[str, Any]) -> Dict[str, Any]:
+    default_font = matplotlib.get("default_font")
+    default_font = default_font if isinstance(default_font, dict) else {}
+    return {
+        "version": matplotlib.get("version"),
+        "freetype": matplotlib.get("freetype"),
+        "default_font": {
+            key: default_font.get(key)
+            for key in ("families", "name", "sha256", "error")
+        },
+        "error": matplotlib.get("error"),
+    }
+
+
+def _stable_packages(packages: Dict[str, Any]) -> Dict[str, Any]:
+    stable = {}
+    for name, package in packages.items():
+        if not isinstance(package, dict):
+            continue
+        item: Dict[str, Any] = {"version": package.get("version")}
+        vcs_info = package.get("vcs_info")
+        if isinstance(vcs_info, dict):
+            item["vcs_info"] = {
+                key: vcs_info.get(key)
+                for key in ("vcs", "commit_id")
+            }
+        stable[name] = item
+    return stable
+
+
+def _stable_cofi(cofi: Dict[str, Any]) -> Dict[str, Any]:
+    installation = cofi.get("installation")
+    installation = installation if isinstance(installation, dict) else {}
+    vcs_info = installation.get("vcs_info")
+    vcs_info = vcs_info if isinstance(vcs_info, dict) else {}
+    source_git = cofi.get("source_git")
+    source_git = source_git if isinstance(source_git, dict) else {}
+    return {
+        "version": cofi.get("version"),
+        "editable": installation.get("editable"),
+        "vcs": {
+            key: vcs_info.get(key)
+            for key in ("vcs", "commit_id")
+        },
+        "source_git": {
+            "commit": source_git.get("commit"),
+            "dirty": source_git.get("dirty"),
+        },
+    }
+
+
+def _environment_id(environment: Dict[str, Any]) -> str:
+    os_release = environment["system"].get("os_release")
+    os_release = os_release if isinstance(os_release, dict) else {}
+    stable = {
+        "schema_version": environment["schema_version"],
+        "python": {
+            "implementation": environment["python"]["implementation"],
+            "version": environment["python"]["version"],
+        },
+        "system": {
+            "system": environment["system"].get("system"),
+            "distribution": os_release.get("ID"),
+            "family": os_release.get("ID_LIKE"),
+            "machine": environment["system"].get("machine"),
+        },
+        "packages": _stable_packages(environment["packages"]),
+        "cofi": _stable_cofi(environment["cofi"]),
+        "threading": _stable_threading(environment["threading"]),
+        "matplotlib": _stable_matplotlib(environment["matplotlib"]),
+    }
+    encoded = json.dumps(stable, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return "env-" + hashlib.sha256(encoded).hexdigest()[:12]
+
+
+def collect_runtime_context(root: Path) -> RuntimeContext:
+    mode = os.environ.get("NBTEST_MODE", "local")
+    if mode not in {"local", "image"}:
+        raise RuntimeContextError(f"invalid NBTEST_MODE {mode!r}; expected 'local' or 'image'")
+    image_path = os.environ.get("NBTEST_IMAGE_PATH") if mode == "image" else None
+    if mode == "image" and not image_path:
+        raise RuntimeContextError("NBTEST_MODE=image requires NBTEST_IMAGE_PATH")
+
+    uname = platform.uname()
+    matplotlib_info = _matplotlib()
+    threading_info = _threading()
+    environment: Dict[str, Any] = {
+        "schema_version": ENVIRONMENT_SCHEMA_VERSION,
+        "mode": mode,
+        "python": {
+            "implementation": platform.python_implementation(),
+            "version": platform.python_version(),
+            "executable": sys.executable,
+            "prefix": sys.prefix,
+        },
+        "system": {
+            "system": uname.system,
+            "release": uname.release,
+            "version": uname.version,
+            "machine": uname.machine,
+            "processor": uname.processor,
+            "cpu_count": os.cpu_count(),
+            "os_release": _os_release(),
+        },
+        "container": {
+            "is_apptainer": bool(os.environ.get("APPTAINER_CONTAINER")),
+            "image_path": image_path,
+            "apptainer_container": os.environ.get("APPTAINER_CONTAINER"),
+            "apptainer_name": os.environ.get("APPTAINER_NAME"),
+        },
+        "repository": _git_provenance(Path(root)),
+        "cofi": _cofi_provenance(),
+        "packages": _packages(),
+        "threading": threading_info,
+        "matplotlib": matplotlib_info,
+    }
+    environment_id = _environment_id(environment)
+    environment["environment_id"] = environment_id
+    return RuntimeContext(mode, image_path, environment_id, environment)
+
+
+def write_environment(root: Path, environment: Dict[str, Any]) -> Path:
+    path = Path(root) / ENVIRONMENT_RELATIVE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write_text(path, json.dumps(environment, indent=2, sort_keys=True) + "\n")
+    return path

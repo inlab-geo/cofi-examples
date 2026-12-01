@@ -22,6 +22,26 @@ KERNEL_ENV: Dict[str, str] = {
     "MKL_NUM_THREADS": "1",
     "PYTHONHASHSEED": "0",
 }
+MATPLOTLIB_STATE_RELATIVE = Path("tools") / "nbtest" / "state" / "matplotlib"
+
+
+@contextmanager
+def runtime_environment(root: Path) -> Iterator[None]:
+    """Apply deterministic process settings while collecting provenance and running kernels."""
+    names = (*KERNEL_ENV, "MPLCONFIGDIR")
+    saved = {name: os.environ.get(name) for name in names}
+    config_dir = Path(root) / MATPLOTLIB_STATE_RELATIVE
+    config_dir.mkdir(parents=True, exist_ok=True)
+    os.environ.update(KERNEL_ENV)
+    os.environ["MPLCONFIGDIR"] = str(config_dir)
+    try:
+        yield
+    finally:
+        for name, value in saved.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
 
 
 @contextmanager

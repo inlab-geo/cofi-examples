@@ -28,6 +28,7 @@ from nbclient.exceptions import CellExecutionError, CellTimeoutError, DeadKernel
 
 from cofi_nbtest import __version__
 from cofi_nbtest.discover import staged_path
+from cofi_nbtest.environment import RuntimeContext
 from cofi_nbtest.fileio import AtomicWriteConflict, atomic_write_text
 from cofi_nbtest.kernel import own_python
 from cofi_nbtest.outcome import classify_error, load_optional_packages
@@ -166,6 +167,7 @@ def run_notebook(
     kernel_name: str,
     timeout_s: int,
     expected_staged_sha256: Optional[str],
+    context: RuntimeContext,
 ) -> Result:
     """Execute original and write its staged copy. Raises Interrupted on Ctrl-C."""
     original_bytes = original.read_bytes()
@@ -195,6 +197,7 @@ def run_notebook(
             original_bytes,
             timeout_s,
             expected_staged_sha256,
+            context,
         )
 
 
@@ -265,6 +268,7 @@ def _run(
     original_bytes: bytes,
     timeout_s: int,
     expected_staged_sha256: Optional[str],
+    context: RuntimeContext,
 ) -> Result:
     worker = _Worker(client, progress, kernel_log)
     started = datetime.now(timezone.utc)
@@ -339,7 +343,15 @@ def _run(
         result.ename = type(error).__name__
         result.evalue = str(error)
 
-    _write_staged(nb, result, root, original_bytes, started, expected_staged_sha256)
+    _write_staged(
+        nb,
+        result,
+        root,
+        original_bytes,
+        started,
+        expected_staged_sha256,
+        context,
+    )
     return result
 
 
@@ -350,12 +362,15 @@ def _write_staged(
     original_bytes: bytes,
     started: datetime,
     expected_staged_sha256: Optional[str],
+    context: RuntimeContext,
 ) -> None:
     stamp = {
         "nbtest_version": __version__,
         "status": result.status,
         "started": started.isoformat(timespec="seconds"),
         "duration_s": round(result.duration_s, 1),
+        "mode": context.mode,
+        "environment_id": context.environment_id,
         "python": {
             "executable": sys.executable,
             "prefix": sys.prefix,
