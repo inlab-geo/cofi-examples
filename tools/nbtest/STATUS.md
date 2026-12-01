@@ -7,7 +7,7 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
 - Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
   `e202d01`. These commits are pushed to `origin/nbtest`. The Ceres image smoke run and 2B.1 provenance
-  inspection are complete; the current image has a separate FMM library lookup defect.**
+  inspection are complete; the current image has a separate, unresolved FMM import failure.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
@@ -174,17 +174,19 @@ passed. Apptainer's default home binding therefore preserves tracked side-effect
 `/usr/local/lib/python3.13/site-packages`. Six of seven `@smoke` notebooks completed; FMM tomography failed at
 cell 6 with `StopIteration` in 1.9 s while `pyfm2d` searched for `libfm2d*.so`. A subsequent read-only Ceres
 check found `libfm2d.cpython-313-x86_64-linux-gnu.so` in
-`/usr/local/lib64/python3.13/site-packages/pyfm2d/`. The current upstream `fastmarching.py` searches
-`site.getsitepackages()[0] / "pyfm2d"` instead of its own package directory, which would miss that file when
-executed with the `/opt/sphinx-venv` interpreter. Confirm the installed file and both resolved paths on Ceres
-before treating this as the proven cause.
+`/usr/local/lib64/python3.13/site-packages/pyfm2d/`. The installed `fastmarching.py` searches
+`site.getsitepackages()[0] / "pyfm2d"` instead of its own package directory. A subsequent Ceres probe with
+`/opt/sphinx-venv/bin/python` but without the smoke run's `PYTHONNOUSERSITE=1` and `PYTHONPATH` settings showed
+that this search directory and the library directory match. The cause of the smoke failure is therefore still
+unconfirmed; reproduce the import under the exact smoke environment and inspect the notebook kernel before
+changing the image or the package.
 
 The run completed in 2m 04s with exit 1. Its state recorded mode `image`, environment ID `env-c45ce0c80b58`, and
 Apptainer detection. The run ID matched `state/environment.json`; all seven staged files matched their recorded
 SHA-256 hashes and their state/metadata mode and environment IDs. Side-effect inspection was available, with no
 side effects recorded. Git remained clean. This verifies the 2B.1 Fedora execution and provenance path, including
 failure recording; it does not make this image an approved reference environment. The image needs a self-contained
-interpreter under isolation and a corrected `pyfm2d` library lookup before an authoritative all-green run.
+interpreter under isolation and a resolved FMM import before an authoritative all-green run.
 
 ### Slice 2B.1: runtime context and provenance
 
