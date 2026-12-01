@@ -5,9 +5,8 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
 ## Current state
 
 - Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
-  is committed as `b063399`. Slice 2A (state and local report) is committed as `c8034e1`; all Slice 2A work is
-  pushed to `origin/nbtest`. Slice 2B environment/mode code remains uncommitted pending review and its Ceres
-  smoke run.**
+  is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
+  `e202d01`. These commits are pushed to `origin/nbtest`. Slice 2B awaits its Ceres image smoke run.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
@@ -44,8 +43,9 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
     notebook workflow; update `tools/README.md` and the external image integration documentation. Keep
     `tools/validation/`.
 
-**Current boundary:** step 1 changes documentation only. No policy file, candidate command, comparison, blessing
-or Ceres workflow exists yet. The six uncommitted 2B Python files are unchanged by this step.
+**Current boundary:** step 1 updated the design; step 2's provenance review, local checks, code commit and push
+are complete. The real Ceres image `@smoke` run remains. No policy file, candidate command, comparison, blessing
+or Ceres workflow exists yet.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
@@ -133,9 +133,8 @@ optional extensions to its acceptance matrix; they do not block Slice 2B.
 
 ## Slice 2B: mode and environment provenance (STARTED 2026-11-26)
 
-The 2B.1 code is drafted and uncommitted. On 2026-11-26 the maintainer changed the reference model (see the
-`DESIGN.md` decision log): the reference is the environment each notebook was blessed in, not Apptainer. The draft
-must be amended as listed under "Required changes to the 2B.1 draft" before review.
+The 2B.1 provenance code is committed and pushed as `e202d01`. The revised reference approval policy remains
+future work: recording an environment ID in 2B does not approve it for official blessing.
 
 **Required Fedora/image preflight — first gate**
 
@@ -168,8 +167,7 @@ must be amended as listed under "Required changes to the 2B.1 draft" before revi
 under `/home/kitc/cofi-examples/.git`; both were visible inside the image. The tracked vtem_max `.npy` probe
 passed. Apptainer's default home binding therefore preserves tracked side-effect detection for the Ceres layout.
 
-**Next implementation step:** explicit mode propagation and paired mode/environment provenance, followed by the
-Fedora image `@smoke` run.
+**Next acceptance step:** Fedora image `@smoke` run in the isolated Ceres `nbtest` worktree.
 
 ### Slice 2B.1: runtime context and provenance
 
@@ -203,7 +201,7 @@ image hashing, validation, blessing and publishing.
 5. The environment ID stays the same after a notebook edit, an unrelated cofi-examples commit and with
    `MPLBACKEND` set in the shell, and changes when an installed package version changes.
 
-**Implementation status (2026-11-27): code written, uncommitted pending review**
+**Implementation status (2026-12-01): reviewed and committed as `e202d01`; Ceres acceptance pending**
 
 - Added read-only environment collection and atomic `state/environment.json`: Python, OS distribution/host kernel/
   architecture, installed distribution versions and resolved VCS commits, cofi/repository Git provenance,
@@ -221,8 +219,10 @@ image hashing, validation, blessing and publishing.
   labelled mode and with `MPLBACKEND=agg` all produced `env-971242d366af`; a package-version change changed the
   ID. A real tutorial run reached the deliberate 120-second timeout and wrote matching provenance in all four
   locations, a matching staged hash, available side effects and a byte-reproducible report under `python -S`.
-- Remaining gate: review and approval to commit/push the code, then direct Ceres image execution using the private
-  `NBTEST_MODE=image`/`NBTEST_IMAGE_PATH` interface.
+- On 2026-12-01 the focused runtime/state invariants and `git diff --check` passed, and the six code files were
+  committed and pushed. Direct SSH to Ceres reached the host but this session's key was rejected; the maintainer's
+  existing Ceres terminal will run the Fedora acceptance using the private `NBTEST_MODE=image`/
+  `NBTEST_IMAGE_PATH` interface.
 
 **Required changes to the 2B.1 draft (review 2026-11-26; completed locally 2026-11-27)**
 
