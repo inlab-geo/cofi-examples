@@ -192,10 +192,13 @@ side effects recorded. Git remained clean. This verifies the 2B.1 Fedora executi
 failure recording; it does not make this image an approved reference environment. The image needs a self-contained
 interpreter under isolation and a corrected FMM library lookup before an authoritative all-green run.
 
-**Repair prepared (2026-12-01):** `inlab-geo/pyfm2d` branch `codex/pyfm2d-library-path` (commit `f16932f`)
-locates `libfm2d` beside `fastmarching.py`. A local macOS compiled-library import passed even when
-`site.getsitepackages()` was deliberately pointed elsewhere; the full Fedora notebook remains untested.
-`inlab-geo/inlab-apptainer` branch `codex/nbtest-reference-image` (commit `e3bab4d`) pins that pyfm2d commit,
+**Repair prepared (2026-12-01):** `inlab-geo/pyfm2d` branch `codex/pyfm2d-library-path` (commit `7b2bf69`)
+searches the package import paths for `libfm2d`. The initial `__file__`-only fix (`f16932f`) was superseded:
+scikit-build-core editable installs can place Python source and the compiled library in separate package paths.
+A local macOS editable install reproduced that split; the corrected import loaded the compiled library and one
+solver-option test passed. A standard single-path package layout also passed a focused import check. The full
+Fedora notebook remains untested.
+`inlab-geo/inlab-apptainer` branch `codex/nbtest-reference-image` (commit `0efe201`) pins the corrected commit,
 installs `python-dateutil` directly into `/opt/sphinx-venv`, and adds an isolated import check to `%test`.
 Both branches are pushed. This session cannot authenticate to Ceres, so no replacement SIF has been built or
 accepted. Build from the reviewed image definition on Ceres, inspect the build test and rerun `@smoke` in the
