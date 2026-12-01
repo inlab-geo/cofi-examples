@@ -167,8 +167,8 @@ future work: recording an environment ID in 2B does not approve it for official 
 under `/home/kitc/cofi-examples/.git`; both were visible inside the image. The tracked vtem_max `.npy` probe
 passed. Apptainer's default home binding therefore preserves tracked side-effect detection for the Ceres layout.
 
-**Next acceptance step:** inspect the image virtualenv's package consistency, repair the missing dependency in
-the intended image environment, then rerun Fedora `@smoke` in the isolated Ceres `nbtest` worktree.
+**Next acceptance step:** make the image's intended Python self-contained under `PYTHONNOUSERSITE=1` (or provide
+another prepared `.sif`), then rerun Fedora `@smoke` in the isolated Ceres `nbtest` worktree.
 
 ### Slice 2B.1: runtime context and provenance
 
@@ -231,8 +231,13 @@ image hashing, validation, blessing and publishing.
   `pyfm2d` and `pygimli`. An explicit run with that interpreter still stopped before notebook execution:
   importing `nbclient` raised `ModuleNotFoundError: dateutil` through `jupyter_client`. Both attempts left the
   worktree clean and produced no Fedora environment fingerprint. A focused startup check now imports the runner
-  requirements and reports missing transitive modules before execution; the image's package set still needs
-  inspection or repair before acceptance can proceed.
+  requirements and reports missing transitive modules before execution. A direct probe showed why `pip check`
+  reported no broken requirements: without `PYTHONNOUSERSITE=1`, the venv sees `dateutil` in
+  `/usr/local/lib/python3.13/site-packages` along with user-site and actions-runner paths; with the isolation
+  setting, those paths disappear and `dateutil` is missing. Direct execution and `sh -lc` gave the same result.
+  The real image is therefore not yet self-contained for isolated nbtest execution. Do not drop the isolation
+  setting merely to satisfy this acceptance gate; the image owner must supply the missing packages in its
+  intended Python environment or provide another prepared image.
 
 **Required changes to the 2B.1 draft (review 2026-11-26; completed locally 2026-11-27)**
 
