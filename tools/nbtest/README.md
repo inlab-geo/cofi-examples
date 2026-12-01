@@ -1,11 +1,34 @@
 # Using nbtest
 
-`nbtest` is the developing notebook runner and validation tool for this repository. The current implementation
-runs notebooks into disposable staged copies, protects those copies from accidental replacement, and records the
-latest run and its environment. Public image-mode selection, numerical and figure validation, reference blessing
-and publishing are later slices and are not available yet.
+`nbtest` is the developing notebook runner and validation tool for this repository. It runs notebooks into
+disposable staged copies, protects those copies from accidental replacement, and records the latest run and its
+environment. Local and Apptainer image modes are available. Numerical and figure validation, reference
+blessing and publishing are later slices and are not available yet.
 
 The design and development record live in [`DESIGN.md`](DESIGN.md) and [`STATUS.md`](STATUS.md).
+
+## Choose an environment
+
+```console
+./nbtest mode                         # show the selected mode
+./nbtest mode image /path/to/inlab.sif # remember an existing image
+./nbtest mode local                   # use the active local Python
+./nbtest env                          # show the environment ID and summary
+./nbtest env --json                   # print complete provenance
+./nbtest env --diff                   # compare with committed reference environments
+```
+
+Local mode is the default. `mode image` without a path reuses the saved image or prompts once in a terminal;
+in noninteractive use it fails clearly if no image is saved. The choice is stored in ignored
+`tools/nbtest/.local.json`. `env --diff` reports that no reference environments exist until references are
+blessed in a later slice.
+
+Image mode requires Apptainer. The launcher uses the host Python standard library only to read mode settings;
+execution and environment collection use the image's `python3`. It runs with `--cleanenv` and private empty
+Python user-base, IPython and Jupyter configuration directories. On Fedora, redirecting `PYTHONUSERBASE` keeps
+image packages in `/usr/local` visible while excluding the bound host user's `~/.local`. The image may keep
+its own `PYTHONPATH` (for example, for pygimli). The temporary configuration directories are removed when
+the command exits. Run `./nbtest` from the repository root.
 
 ## Run notebooks
 

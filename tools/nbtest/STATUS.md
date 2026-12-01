@@ -7,7 +7,8 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
 - Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
   `e202d01`. These commits are pushed to `origin/nbtest`. The existing Ceres SIF passed all seven smoke notebooks
-  with Fedora-compatible isolation. Public mode selection, image execution and `env` remain in Slice 2B.**
+  with Fedora-compatible isolation. Public mode selection, image execution and `env` are implemented locally;
+  Ceres acceptance through the public wrapper remains.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
@@ -45,8 +46,8 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
     `tools/validation/`.
 
 **Current boundary:** step 1 updated the design. Step 2's provenance code and direct Ceres image `@smoke` run
-are complete. Public `mode`/`env` commands and the image wrapper remain. No policy file, candidate command,
-comparison, blessing or Ceres workflow exists yet.
+are complete. The public `mode`/`env` commands and image wrapper need review and Ceres acceptance. No policy
+file, candidate command, comparison, blessing or Ceres workflow exists yet.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
@@ -184,7 +185,8 @@ has been blessed and the public wrapper path still needs acceptance.
 first on dateutil and then on cofi; neither produced a new SIF. The pushed image-definition branch
 `codex/nbtest-reference-image` at `193c5e6` removes the unnecessary venv-local dateutil install and pyfm2d
 pin. Its `%test` uses `PYTHONUSERBASE=/nonexistent` and verifies both intended interpreters and image-owned
-imports. Static syntax checks passed; Ceres preflight and rebuild are pending. The separate pyfm2d loader
+imports. Static syntax checks and an exact `%test` preflight against the existing Ceres SIF passed for both
+interpreters at commit `193c5e6`; the rebuild remains pending. The separate pyfm2d loader
 branch remains optional upstream work and is not needed for nbtest's existing SIF.
 
 ### Slice 2B.1: runtime context and provenance
@@ -251,7 +253,7 @@ image hashing, validation, blessing and publishing.
 Measured on a copy of the draft in fresh processes: the ID was stable for an unchanged environment, but a tracked
 notebook edit, an unrelated commit and `MPLBACKEND=agg` in the shell each produced a different ID.
 
-All five corrections below are present in the current uncommitted code and covered by the local acceptance above.
+All five corrections below are present in the committed 2B.1 code and covered by the local acceptance above.
 
 1. Remove from the ID: the cofi-examples commit and dirty flag, mode, `system.release` and the matplotlib
    backend. Keep them in the document.
@@ -263,6 +265,21 @@ All five corrections below are present in the current uncommitted code and cover
    `run_notebook`, `_run`, `_write_staged`, `begin_run` and `record_result`.
 5. No container check for `NBTEST_MODE=image`: mode does not grant blessing authority, and the document records
    Apptainer detection independently.
+
+### Slice 2B.2: public mode and environment commands (IN REVIEW 2026-12-01)
+
+- The root launcher reads a versioned, ignored `.local.json` through a standard-library-only host Python helper.
+  `mode local|image [PATH.sif]` remembers the choice; image mode uses Apptainer's `--cleanenv`, the image's
+  `python3`, a new private user base and private IPython/Jupyter directories. The image's own `PYTHONPATH` remains
+  intact. The temporary directories are removed after the command.
+- `env` prints current mode, environment ID, Python, system, cofi and package count; `env --json` prints the
+  document; `env --diff` compares stable fingerprint fields with committed reference environments and explains
+  that none exist yet. The environment document now records effective Python user-site settings for diagnostics
+  without changing the stable ID. The missing-dependency hint names `python -m site` instead of `pip check`.
+- Local checks passed: Bash/Python syntax, mode selection and remembered path, refusal of a nonexistent SIF,
+  image launch arguments and exit-code propagation through a fake Apptainer, temporary-directory cleanup,
+  `env` output and the no-references `--diff` path. Full Ceres execution through the public wrapper, state/hash
+  inspection and review remain before this slice is complete.
 
 ## Slice 1: `run` creates staged notebooks (DONE 2026-11-25, commit `b063399`)
 

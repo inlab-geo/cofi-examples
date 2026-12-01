@@ -62,8 +62,9 @@ $ ./nbtest publish examples/fmm_tomography
   `nbtest mode: local (Python 3.14.10, cofi 0.2.12)`.
 - When blessing in image mode, nbtest records the `.sif` name and sha256 (computed at bless time only) in the
   environment document; it does not care how the image was built. Building images is outside nbtest.
-- Mode handling, the prompt and `apptainer exec` live in the shell wrapper, so nbtest never depends on the host
-  Python in image mode. Everything else runs as `python -m cofi_nbtest` inside the chosen environment.
+- The shell wrapper handles `apptainer exec`; a host Python standard-library helper reads and writes the
+  versioned `.local.json` setting. Notebook execution and environment collection use the image's Python and
+  packages, regardless of the host's scientific Python environment.
 
 ## Staged notebooks
 
@@ -112,6 +113,7 @@ Written for every run (`tools/nbtest/state/environment.json`, local) and committ
 `references/environments/<id>.json`. Contains:
 
 - Python version and interpreter path; OS release, kernel, architecture, CPU
+- effective Python user-site setting, user base and user-site path (diagnostic; excluded from the stable ID)
 - container: Apptainer or not, `.sif` path, sha256 (bless time only)
 - every installed distribution with version; for git installs the commit from `direct_url.json`
   (`vcs_info.commit_id`); for editable/local installs the live `git rev-parse HEAD` and dirty flag of the source
