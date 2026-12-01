@@ -216,9 +216,11 @@ over the original), `./nbtest validate --run <nb>`.
   and always uses it. It checks the kernel's `sys.prefix` and unresolved `sys.executable` match nbtest's own
   (never compare `realpath`: a venv `python` is a symlink to the system interpreter). If `ipykernel` is not
   importable in that Python, nbtest stops with a clear message.
-- **Image-mode isolation:** `apptainer exec --cleanenv`, `PYTHONNOUSERSITE=1`, a private `MPLCONFIGDIR`, the repo
-  bind-mounted, and an entry script that puts nbtest on `sys.path` (do not override `PYTHONPATH`; images may set
-  it, e.g. for pygimli). The wrapper checks it is at the repo root.
+- **Image-mode isolation:** `apptainer exec --cleanenv`, the image's `python3`, a private empty
+  `PYTHONUSERBASE`, private `IPYTHONDIR` and `JUPYTER_CONFIG_DIR`, a private `MPLCONFIGDIR`, the repo
+  bind-mounted, and an entry script that puts nbtest on `sys.path`. Do not set `PYTHONNOUSERSITE`:
+  Fedora 42 then hides image-owned `/usr/local` packages as well as the host user site. Do not override
+  `PYTHONPATH`; the image sets it for pygimli. The wrapper checks it is at the repo root.
 - **Determinism (both modes):** `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` = 1,
   `PYTHONHASHSEED=0`. **Never set `MPLBACKEND`** in the kernel's environment: with `MPLBACKEND=Agg` the kernel
   does not use the inline backend and `plt.show()` produces no `image/png` outputs at all (verified 2026-11-25
@@ -326,3 +328,4 @@ produces reviewed reference changes. Changed notebooks and their prerequisites a
 | `bless` allowed in any mode (superseded 2026-12-01: official references require an approved environment; any environment may generate ignored candidates) | An arbitrary local fingerprint is diagnostic provenance, not a reproducible or trusted baseline. Mode alone is not the approval criterion. |
 | Differences in edited cells never fail (superseded 2026-12-01: changed results in edited cells require blessing in the Ceres check) | A source edit cannot bypass the required result comparison. Edited cells with matching results can pass with the edit reported. |
 | Ceres validation compares an exact proposed revision and never updates references; manual blessing generates reviewed changes (2026-12-01) | Prevents an unexpected run from silently becoming the new scientific baseline. |
+| Image isolation redirects `PYTHONUSERBASE` instead of disabling the user site (2026-12-01) | Fedora 42 only exposes `/usr/local` packages when user-site support is enabled. The existing Ceres SIF passed all seven smoke notebooks with a redirected empty user base and the image's Python. |

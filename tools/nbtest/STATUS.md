@@ -6,9 +6,8 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
 
 - Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
-  `e202d01`. These commits are pushed to `origin/nbtest`. The Ceres image smoke run and 2B.1 provenance
-  inspection are complete; the current image has a confirmed FMM library lookup failure under isolation.
-  Upstream repair branches are prepared; the replacement Ceres SIF and smoke run remain.**
+  `e202d01`. These commits are pushed to `origin/nbtest`. The existing Ceres SIF passed all seven smoke notebooks
+  with Fedora-compatible isolation. Public mode selection, image execution and `env` remain in Slice 2B.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
@@ -17,9 +16,9 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
 
 1. **Design policy (this documentation step)** — specify approved environments for official references, local
    candidate extracts, `needs-bless` for changed results in edited cells, and the Ceres merge gate.
-2. **Finish Slice 2B** — review and commit the existing provenance code with maintainer approval, then run
-   `@smoke` inside the real Ceres image and inspect hashes, outcomes, side effects and Git status. Finish public
-   `mode`/`env` and image wrapper work in their planned slice.
+2. **Finish Slice 2B** — implement public `mode`/`env` and the image wrapper using the image's Python and a
+   redirected private user base; rerun Ceres acceptance through that public path and inspect provenance,
+   side effects and Git status.
 3. **Define approved environments** — add reviewed `references/policy.json` with approved environment IDs;
    record reference environment and source notebook hash. Approval is separate from mode or locally supplied
    provenance. Define the review path for a new image or alternate reproducible environment.
@@ -45,9 +44,9 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
     notebook workflow; update `tools/README.md` and the external image integration documentation. Keep
     `tools/validation/`.
 
-**Current boundary:** step 1 updated the design. Step 2's provenance review, local checks, code commit, push and
-real Ceres image `@smoke` run are complete. Public `mode`/`env` commands and the image wrapper remain for a later
-2B slice. No policy file, candidate command, comparison, blessing or Ceres workflow exists yet.
+**Current boundary:** step 1 updated the design. Step 2's provenance code and direct Ceres image `@smoke` run
+are complete. Public `mode`/`env` commands and the image wrapper remain. No policy file, candidate command,
+comparison, blessing or Ceres workflow exists yet.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
@@ -163,51 +162,30 @@ future work: recording an environment ID in 2B does not approve it for official 
   unapproved staged copies are refused. Each blessed notebook records its approved environment ID and source
   notebook hash (2026-12-01 policy; supersedes unrestricted blessing from 2026-11-26).
 
-**First gate passed on Ceres (2026-11-26).** Host: Rocky Linux 8.10 with Apptainer 1.5.4. Image:
-`/home/kitc/inlab-apptainer/inlab.sif`. Inside the image: Fedora 42 x86_64, Git 2.54.0, Python 3.13.13 and cofi
-`0.2.12+19.gc0f3596`. From `/home/kitc/cofi-examples-nbtest`, Git resolved the linked gitdir and common directory
-under `/home/kitc/cofi-examples/.git`; both were visible inside the image. The tracked vtem_max `.npy` probe
-passed. Apptainer's default home binding therefore preserves tracked side-effect detection for the Ceres layout.
+**Ceres image preflight (2026-11-26):** Host Rocky Linux 8.10, Apptainer 1.5.4; image
+`/home/kitc/inlab-apptainer/inlab.sif` contains Fedora 42 x86_64, Git 2.54.0 and Python 3.13.13.
+The linked worktree's gitdir and common directory are visible inside the image, and Git recognizes the tracked
+vtem_max `.npy` file. The default home bind supports tracked side-effect inspection in this layout.
 
-**Ceres smoke and state inspection (2026-12-01):** A diagnostic run used the real image in the isolated Ceres
-`nbtest` worktree with `--cleanenv`, `PYTHONNOUSERSITE=1`, `/opt/sphinx-venv/bin/python` and a temporary
-`PYTHONPATH` extension to the image-owned `/usr/local/lib64/python3.13/site-packages` and
-`/usr/local/lib/python3.13/site-packages`. Six of seven `@smoke` notebooks completed; FMM tomography failed at
-cell 6 with `StopIteration` in 1.9 s while `pyfm2d` searched for `libfm2d*.so`. A subsequent read-only Ceres
-check found `libfm2d.cpython-313-x86_64-linux-gnu.so` in
-`/usr/local/lib64/python3.13/site-packages/pyfm2d/`. The installed `fastmarching.py` searches
-`site.getsitepackages()[0] / "pyfm2d"` instead of its own package directory. A subsequent Ceres probe with
-`/opt/sphinx-venv/bin/python` but without the smoke run's `PYTHONNOUSERSITE=1` and `PYTHONPATH` settings showed
-that this search directory and the library directory match. Repeating the probe with the exact smoke settings
-showed the lookup changing to `/opt/sphinx-venv/lib64/python3.13/site-packages/pyfm2d/`, with no matching `.so`,
-while Python loaded `pyfm2d` from `/usr/local/lib64/python3.13/site-packages/pyfm2d/`. The direct import raised
-the same `StopIteration`. This confirms the lookup defect under isolation. The notebook's ordinary `python3`
-kernelspec uses a generic `python` command, but nbtest registers a private kernelspec using its own
-`sys.executable`, so this generic command did not cause the failure.
+**Fedora isolation finding (2026-12-01):** Fedora's Python adds image-owned `/usr/local` packages only when
+user-site support is enabled. `PYTHONNOUSERSITE=1` hid those packages. A diagnostic run using the Sphinx venv
+and a manual `PYTHONPATH` extension finished 6/7 smoke notebooks; FMM failed because the old pyfm2d loader
+looked for its library under the venv. That diagnostic environment (`env-c45ce0c80b58`) is unsuitable for
+scientific references, although its staged hashes, mode and environment provenance were consistent.
 
-The run completed in 2m 04s with exit 1. Its state recorded mode `image`, environment ID `env-c45ce0c80b58`, and
-Apptainer detection. The run ID matched `state/environment.json`; all seven staged files matched their recorded
-SHA-256 hashes and their state/metadata mode and environment IDs. Side-effect inspection was available, with no
-side effects recorded. Git remained clean. This verifies the 2B.1 Fedora execution and provenance path, including
-failure recording; it does not make this image an approved reference environment. The image needs a self-contained
-interpreter under isolation and a corrected FMM library lookup before an authoritative all-green run.
+With `apptainer exec --cleanenv`, `PYTHONUSERBASE=/nonexistent`, the image's `python3`, private IPython/Jupyter
+configuration directories and no manual `PYTHONPATH`, all seven smoke notebooks passed in 1m 32s
+(`env-aa89cbd95bfa`). Imports resolved `cofi` and `pyfm2d` under image-owned `/usr/local` and pygimli
+under `/opt/gimli`; the host user site was absent from `sys.path`. The Sphinx venv also imports cofi,
+pyfm2d and dateutil under this setting. This validates execution in the existing SIF, but no official reference
+has been blessed and the public wrapper path still needs acceptance.
 
-**Repair prepared (2026-12-01):** `inlab-geo/pyfm2d` branch `codex/pyfm2d-library-path` (commit `7b2bf69`)
-searches the package import paths for `libfm2d`. The initial `__file__`-only fix (`f16932f`) was superseded:
-scikit-build-core editable installs can place Python source and the compiled library in separate package paths.
-A local macOS editable install reproduced that split; the corrected import loaded the compiled library and one
-solver-option test passed. A separate wheel install also loaded its packaged library under
-`PYTHONNOUSERSITE=1`. The full Fedora notebook remains untested.
-`inlab-geo/inlab-apptainer` branch `codex/nbtest-reference-image` pins the corrected commit and adds an isolated
-import check to `%test`. The first Ceres build from this branch reached `%test` but failed at
-`ModuleNotFoundError: dateutil`; no SIF artifact was left. Listing `python-dateutil` in the venv's ordinary pip
-install was insufficient, likely because pip treated a visible external copy as satisfied. Image-definition
-commit `e9d3d79` now forces a venv-local installation and checks its path and parser import early in `%post`,
-before the expensive PyGIMLi compilation. A temporary local venv confirmed the install and isolated import
-behavior; Fedora verification is still required. Both repair branches are pushed. This session cannot
-authenticate to Ceres, so no replacement SIF has been accepted. Build from the updated image definition on
-Ceres, inspect the early check and final `%test`, then rerun `@smoke` in the isolated `nbtest` worktree before
-approving its environment ID.
+**Image build repair:** Two attempted builds with the old `PYTHONNOUSERSITE=1` `%test` failed after compilation,
+first on dateutil and then on cofi; neither produced a new SIF. The pushed image-definition branch
+`codex/nbtest-reference-image` at `193c5e6` removes the unnecessary venv-local dateutil install and pyfm2d
+pin. Its `%test` uses `PYTHONUSERBASE=/nonexistent` and verifies both intended interpreters and image-owned
+imports. Static syntax checks passed; Ceres preflight and rebuild are pending. The separate pyfm2d loader
+branch remains optional upstream work and is not needed for nbtest's existing SIF.
 
 ### Slice 2B.1: runtime context and provenance
 
@@ -263,20 +241,10 @@ image hashing, validation, blessing and publishing.
   committed and pushed. Direct SSH to Ceres reached the host but this session's key was rejected; the maintainer's
   existing Ceres terminal will run the Fedora acceptance using the private `NBTEST_MODE=image`/
   `NBTEST_IMAGE_PATH` interface.
-- The first Ceres attempt pulled `63ced6a` and invoked the real image, but stopped at nbtest's dependency check
-  before a kernel started: `/usr/local/sbin/python3` could not import `nbclient`, `nbformat`, `ipykernel`,
-  `jupyter_client` or `jupyter_core`. The Ceres `nbtest` worktree remained clean. The image also contains
-  `/opt/sphinx-venv/bin/python`. A read-only check there found all five execution dependencies plus `cofi`,
-  `pyfm2d` and `pygimli`. An explicit run with that interpreter still stopped before notebook execution:
-  importing `nbclient` raised `ModuleNotFoundError: dateutil` through `jupyter_client`. Both attempts left the
-  worktree clean and produced no Fedora environment fingerprint. A focused startup check now imports the runner
-  requirements and reports missing transitive modules before execution. A direct probe showed why `pip check`
-  reported no broken requirements: without `PYTHONNOUSERSITE=1`, the venv sees `dateutil` in
-  `/usr/local/lib/python3.13/site-packages` along with user-site and actions-runner paths; with the isolation
-  setting, those paths disappear and `dateutil` is missing. Direct execution and `sh -lc` gave the same result.
-  The real image is therefore not yet self-contained for isolated nbtest execution. Do not drop the isolation
-  setting merely to satisfy this acceptance gate; the image owner must supply the missing packages in its
-  intended Python environment or provide another prepared image.
+- The first Ceres attempts exposed Fedora's coupling between user-site support and `/usr/local` package
+  visibility. The import-based requirement check correctly stopped before execution; its `pip check` hint is
+  misleading when the import path is wrong. Redirecting `PYTHONUSERBASE` and using the image's Python resolved
+  the imports without installing packages or changing the SIF. The resulting full `@smoke` run passed 7/7.
 
 **Required changes to the 2B.1 draft (review 2026-11-26; completed locally 2026-11-27)**
 
