@@ -167,7 +167,8 @@ future work: recording an environment ID in 2B does not approve it for official 
 under `/home/kitc/cofi-examples/.git`; both were visible inside the image. The tracked vtem_max `.npy` probe
 passed. Apptainer's default home binding therefore preserves tracked side-effect detection for the Ceres layout.
 
-**Next acceptance step:** Fedora image `@smoke` run in the isolated Ceres `nbtest` worktree.
+**Next acceptance step:** identify an image Python with nbtest's execution dependencies, then rerun Fedora
+`@smoke` in the isolated Ceres `nbtest` worktree.
 
 ### Slice 2B.1: runtime context and provenance
 
@@ -223,6 +224,11 @@ image hashing, validation, blessing and publishing.
   committed and pushed. Direct SSH to Ceres reached the host but this session's key was rejected; the maintainer's
   existing Ceres terminal will run the Fedora acceptance using the private `NBTEST_MODE=image`/
   `NBTEST_IMAGE_PATH` interface.
+- The first Ceres attempt pulled `63ced6a` and invoked the real image, but stopped at nbtest's dependency check
+  before a kernel started: `/usr/local/sbin/python3` could not import `nbclient`, `nbformat`, `ipykernel`,
+  `jupyter_client` or `jupyter_core`. The Ceres `nbtest` worktree remained clean. The image also contains
+  `/opt/sphinx-venv/bin/python`, previously shown to import cofi; inspect its execution dependencies before
+  selecting the image interpreter. No notebook outcome or Fedora environment fingerprint was produced yet.
 
 **Required changes to the 2B.1 draft (review 2026-11-26; completed locally 2026-11-27)**
 
