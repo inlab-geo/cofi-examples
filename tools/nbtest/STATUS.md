@@ -227,8 +227,9 @@ image hashing, validation, blessing and publishing.
 - The first Ceres attempt pulled `63ced6a` and invoked the real image, but stopped at nbtest's dependency check
   before a kernel started: `/usr/local/sbin/python3` could not import `nbclient`, `nbformat`, `ipykernel`,
   `jupyter_client` or `jupyter_core`. The Ceres `nbtest` worktree remained clean. The image also contains
-  `/opt/sphinx-venv/bin/python`, previously shown to import cofi; inspect its execution dependencies before
-  selecting the image interpreter. No notebook outcome or Fedora environment fingerprint was produced yet.
+  `/opt/sphinx-venv/bin/python`. A read-only check there found all five execution dependencies plus `cofi`,
+  `pyfm2d` and `pygimli`. Use that interpreter explicitly for the acceptance run; no image rebuild is needed.
+  No notebook outcome or Fedora environment fingerprint was produced by the first attempt.
 
 **Required changes to the 2B.1 draft (review 2026-11-26; completed locally 2026-11-27)**
 
