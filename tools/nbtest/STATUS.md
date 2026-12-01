@@ -1,31 +1,51 @@
 # nbtest status
 
-Last updated: 2026-11-26. Update this file whenever work is done or a decision is made.
+Last updated: 2026-12-01. Update this file whenever work is done or a decision is made.
 
 ## Current state
 
-- Design agreed (`DESIGN.md`). **Slice 1 (`run`, local mode) is committed as `b063399`. Slice 2A (state and local
-  report) is committed as `c8034e1`; all Slice 2A documentation and code are pushed to `origin/nbtest`. Slice 2B
-  environment/mode work has started with the required real-image preflight below.**
+- Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
+  is committed as `b063399`. Slice 2A (state and local report) is committed as `c8034e1`; all Slice 2A work is
+  pushed to `origin/nbtest`. Slice 2B environment/mode code remains uncommitted pending review and its Ceres
+  smoke run.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
 
-## Plan
+## Ordered plan (revised 2026-12-01)
 
-1. **Run and report** — `./nbtest` wrapper, `mode`, `env`, `run` writing `*.nbtest.ipynb` with run/fail status,
-   `state.json` + `REPORT.md` after every notebook, private kernel, image-mode isolation, `dependencies.txt`
-   ordering and prerequisites, adding `caber_preprocessing.ipynb` to `examples/vtem_max/dependencies.txt`. Covers what
-   `tools/run_notebooks/run_notebooks.py` does today.
-2. **First references** — in the reference image: run all, bless all; validate again in the same image to find
-   non-deterministic notebooks; fix with seeds or `nbtest-skip`.
-3. **Validate** — number and figure comparison, annotations in staged notebooks; prototype on the smoke set, then
-   all 39 notebooks.
-4. **Publish** and remaining report details.
-5. **Cleanup commit** (only after the user confirms): remove `tools/run_notebooks/`, `tools/post_update.sh`,
-   `.github/workflows/test_all_notebooks.yml`; rewrite `tools/README.md`. Keep `tools/validation/`.
-   Afterwards `inlab-containers/docs/how-it-works.md` needs updating — it names `run_notebooks.py all` as the
-   image's integration test.
+1. **Design policy (this documentation step)** — specify approved environments for official references, local
+   candidate extracts, `needs-bless` for changed results in edited cells, and the Ceres merge gate.
+2. **Finish Slice 2B** — review and commit the existing provenance code with maintainer approval, then run
+   `@smoke` inside the real Ceres image and inspect hashes, outcomes, side effects and Git status. Finish public
+   `mode`/`env` and image wrapper work in their planned slice.
+3. **Define approved environments** — add reviewed `references/policy.json` with approved environment IDs;
+   record reference environment and source notebook hash. Approval is separate from mode or locally supplied
+   provenance. Define the review path for a new image or alternate reproducible environment.
+4. **Implement comparison** — compare numbers, figures and output structure, including edited cells. Changed
+   results in edited cells and absent references are `needs-bless` for the required Ceres check. Edited cells
+   whose results match can pass with their source changes reported. `validate --strict` also requires an approved
+   current environment and an explicit blessing when the reference environment ID differs. Prototype on `@smoke`,
+   then expand.
+5. **Implement local candidates** — `bless --candidate` writes proposed extracts under ignored `candidates/`;
+   ordinary local runs and comparisons remain available without changing official references.
+6. **Implement official blessing** — require `ok` execution, complete matching hashes and provenance, approved
+   environment ID and available side-effect inspection. Write committed-reference files for review; the command
+   itself does not commit or push.
+7. **Add Ceres validation** — execute changed notebooks and prerequisites at the exact PR revision in an approved
+   environment; compare strictly and block `needs-bless` and failures. This job never updates references.
+8. **Add manual Ceres blessing** — after maintainer approval, regenerate selected references at an exact revision
+   and prepare a reviewed reference commit. Decide the transport into same-repository and forked PR branches
+   before implementing this workflow; never push directly to `main`.
+9. **Set merge requirements and acceptance cases** — require the Ceres check and review of reference changes.
+   Exercise unapproved local candidates, edited cells with matching and changed results, missing references,
+   successful official blessing and altered submitted provenance. Then implement `publish` and report details.
+10. **Cleanup only after explicit approval** — remove `tools/run_notebooks/`, `tools/post_update.sh` and the old
+    notebook workflow; update `tools/README.md` and the external image integration documentation. Keep
+    `tools/validation/`.
+
+**Current boundary:** step 1 changes documentation only. No policy file, candidate command, comparison, blessing
+or Ceres workflow exists yet. The six uncommitted 2B Python files are unchanged by this step.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
@@ -137,9 +157,10 @@ must be amended as listed under "Required changes to the 2B.1 draft" before revi
 - The notebook record gains `mode` and `environment_id` only when `staged_written` is true, alongside the paired
   original/staged hashes. A failed, interrupted or conflicted no-write attempt must preserve all four provenance
   values from the older staged copy.
-- Future `bless` accepts staged copies from any mode but requires complete provenance (original/staged hashes,
-  mode, environment ID); provenance-free copies are refused. Each blessed notebook records its staged copy's
-  environment ID (decided 2026-11-26; replaces "image mode only").
+- Future `bless --candidate` accepts staged copies from any environment. Official `bless` requires complete
+  provenance (original/staged hashes, mode, environment ID) and an approved environment ID; provenance-free or
+  unapproved staged copies are refused. Each blessed notebook records its approved environment ID and source
+  notebook hash (2026-12-01 policy; supersedes unrestricted blessing from 2026-11-26).
 
 **First gate passed on Ceres (2026-11-26).** Host: Rocky Linux 8.10 with Apptainer 1.5.4. Image:
 `/home/kitc/inlab-apptainer/inlab.sif`. Inside the image: Fedora 42 x86_64, Git 2.54.0, Python 3.13.13 and cofi
@@ -155,8 +176,8 @@ Fedora image `@smoke` run.
 **In scope**
 
 - One runtime context per command: mode (`local` by default, `image` only when explicitly supplied), optional
-  image path, complete environment document and stable short environment ID. Mode is descriptive only: it is
-  recorded but not verified, and it gates nothing.
+  image path, complete environment document and stable short environment ID. Mode is descriptive and does not
+  grant blessing authority; the later reference policy checks approved environment IDs.
 - Atomically write the latest document to `tools/nbtest/state/environment.json`. It records Python, OS/kernel/
   architecture, installed distributions, cofi and cofi-examples Git provenance where available, threading/BLAS
   details and matplotlib/FreeType details. The environment ID follows `DESIGN.md` ("Environment fingerprint"):
@@ -218,8 +239,8 @@ All five corrections below are present in the current uncommitted code and cover
    `collect_runtime_context` into kernel setup in `kernel.py`; collection should only read.
 4. Pass the runtime context instead of threading `mode` and `environment_id` positionally through
    `run_notebook`, `_run`, `_write_staged`, `begin_run` and `record_result`.
-5. No container check for `NBTEST_MODE=image`: mode no longer gates `bless`, and the document records Apptainer
-   detection independently.
+5. No container check for `NBTEST_MODE=image`: mode does not grant blessing authority, and the document records
+   Apptainer detection independently.
 
 ## Slice 1: `run` creates staged notebooks (DONE 2026-11-25, commit `b063399`)
 
