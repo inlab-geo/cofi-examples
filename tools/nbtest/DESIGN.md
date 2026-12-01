@@ -3,8 +3,8 @@
 nbtest is a local, terminal-driven tool that runs the cofi-examples notebooks and checks whether they still
 reproduce their reference numbers and figures. It replaces `tools/run_notebooks/`.
 
-Status: design agreed 2026-11-25; slices 1 and 2A are implemented, slice 2B is in progress. See `STATUS.md` for
-progress and open items.
+Status: design agreed 2026-11-25; slices 1, 2A and 2B are implemented. The approved-environment policy is next.
+See `STATUS.md` for progress and open items.
 A shared copy of this design (with a data-flow diagram) is at
 https://claude.ai/artifact/MPVJxUG6bSMCocTL1Yy6CN — this file is the source of truth if they differ.
 

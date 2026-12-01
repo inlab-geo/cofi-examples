@@ -6,20 +6,19 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
 
 - Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
-  `e202d01`. These commits are pushed to `origin/nbtest`. The existing Ceres SIF passed all seven smoke notebooks
-  with Fedora-compatible isolation. Public mode selection, image execution and `env` are implemented locally;
-  Ceres acceptance through the public wrapper remains.**
+  `e202d01`; public mode and environment commands as `9b001f3`. These commits are pushed to `origin/nbtest`.
+  Slice 2B passed Ceres acceptance through the public wrapper in both the existing and rebuilt Fedora SIFs:
+  seven of seven smoke notebooks, trusted staged hashes and clean Git status in each.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
 
 ## Ordered plan (revised 2026-12-01)
 
-1. **Design policy (this documentation step)** — specify approved environments for official references, local
+1. **Design policy (done 2026-12-01)** — specify approved environments for official references, local
    candidate extracts, `needs-bless` for changed results in edited cells, and the Ceres merge gate.
-2. **Finish Slice 2B** — implement public `mode`/`env` and the image wrapper using the image's Python and a
-   redirected private user base; rerun Ceres acceptance through that public path and inspect provenance,
-   side effects and Git status.
+2. **Finish Slice 2B (done 2026-12-01)** — public `mode`/`env` and the image wrapper use the image's Python
+   and a redirected private user base; Ceres acceptance passed in both SIFs.
 3. **Define approved environments** — add reviewed `references/policy.json` with approved environment IDs;
    record reference environment and source notebook hash. Approval is separate from mode or locally supplied
    provenance. Define the review path for a new image or alternate reproducible environment.
@@ -45,9 +44,8 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
     notebook workflow; update `tools/README.md` and the external image integration documentation. Keep
     `tools/validation/`.
 
-**Current boundary:** step 1 updated the design. Step 2's provenance code and direct Ceres image `@smoke` run
-are complete. The public `mode`/`env` commands and image wrapper need review and Ceres acceptance. No policy
-file, candidate command, comparison, blessing or Ceres workflow exists yet.
+**Current boundary:** steps 1 and 2 are complete. Step 3, the reviewed approved-environment policy, is next.
+No policy file, candidate command, comparison, blessing or Ceres workflow exists yet.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
@@ -178,16 +176,17 @@ With `apptainer exec --cleanenv`, `PYTHONUSERBASE=/nonexistent`, the image's `py
 configuration directories and no manual `PYTHONPATH`, all seven smoke notebooks passed in 1m 32s
 (`env-aa89cbd95bfa`). Imports resolved `cofi` and `pyfm2d` under image-owned `/usr/local` and pygimli
 under `/opt/gimli`; the host user site was absent from `sys.path`. The Sphinx venv also imports cofi,
-pyfm2d and dateutil under this setting. This validates execution in the existing SIF, but no official reference
-has been blessed and the public wrapper path still needs acceptance.
+pyfm2d and dateutil under this setting. No official reference has been blessed.
 
 **Image build repair:** Two attempted builds with the old `PYTHONNOUSERSITE=1` `%test` failed after compilation,
 first on dateutil and then on cofi; neither produced a new SIF. The pushed image-definition branch
 `codex/nbtest-reference-image` at `193c5e6` removes the unnecessary venv-local dateutil install and pyfm2d
 pin. Its `%test` uses `PYTHONUSERBASE=/nonexistent` and verifies both intended interpreters and image-owned
 imports. Static syntax checks and an exact `%test` preflight against the existing Ceres SIF passed for both
-interpreters at commit `193c5e6`; the rebuild remains pending. The separate pyfm2d loader
-branch remains optional upstream work and is not needed for nbtest's existing SIF.
+interpreters at commit `193c5e6`. The rebuilt 5.0 GB SIF at
+`/home/kitc/inlab-apptainer-nbtest-rebuild/inlab.py313.sif` completed its own `%test` and passed all seven
+notebooks through the public wrapper at `env-a4a1e25bbc65`; the old image passed at `env-aa89cbd95bfa`.
+Both runs exited 0 with clean Git status. The separate pyfm2d loader branch remains optional upstream work.
 
 ### Slice 2B.1: runtime context and provenance
 
@@ -266,7 +265,7 @@ All five corrections below are present in the committed 2B.1 code and covered by
 5. No container check for `NBTEST_MODE=image`: mode does not grant blessing authority, and the document records
    Apptainer detection independently.
 
-### Slice 2B.2: public mode and environment commands (IN REVIEW 2026-12-01)
+### Slice 2B.2: public mode and environment commands (DONE 2026-12-01)
 
 - The root launcher reads a versioned, ignored `.local.json` through a standard-library-only host Python helper.
   `mode local|image [PATH.sif]` remembers the choice; image mode uses Apptainer's `--cleanenv`, the image's
@@ -278,8 +277,12 @@ All five corrections below are present in the committed 2B.1 code and covered by
   without changing the stable ID. The missing-dependency hint names `python -m site` instead of `pip check`.
 - Local checks passed: Bash/Python syntax, mode selection and remembered path, refusal of a nonexistent SIF,
   image launch arguments and exit-code propagation through a fake Apptainer, temporary-directory cleanup,
-  `env` output and the no-references `--diff` path. Full Ceres execution through the public wrapper, state/hash
-  inspection and review remain before this slice is complete.
+  `env` output and the no-references `--diff` path.
+- On Ceres, `./nbtest mode image`, `env` and `run @smoke` succeeded with both SIFs. Each run completed 7/7
+  notebooks with exit 0. The latest-run environment ID matched `environment.json`; all seven staged hashes,
+  mode stamps and environment stamps matched state. Side-effect inspection was available, reported no changes,
+  and the worktree remained clean. The new image ID differs from the old one; neither is approved for official
+  references yet.
 
 ## Slice 1: `run` creates staged notebooks (DONE 2026-11-25, commit `b063399`)
 
