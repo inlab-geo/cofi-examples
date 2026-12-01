@@ -23,3 +23,7 @@ data/century_dcip/transform-2020-simpeg
 *.nbtest.ipynb
 tools/nbtest/state/
 tools/nbtest/REPORT.md
+tools/nbtest/.local.json
+tools/nbtest/.local.*
+tools/nbtest/candidates/
+tools/nbtest/diffs/

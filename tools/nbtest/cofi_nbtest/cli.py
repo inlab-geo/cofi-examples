@@ -3,6 +3,7 @@
 import argparse
 import importlib
 import importlib.metadata
+import json
 import signal
 import sys
 import time
@@ -255,6 +256,67 @@ def _cmd_report() -> int:
     return 0
 
 
+def _different_values(reference: Any, current: Any, path: str = "") -> List[str]:
+    if isinstance(reference, dict) and isinstance(current, dict):
+        changes = []
+        for key in sorted(reference.keys() | current.keys()):
+            label = f"{path}.{key}" if path else str(key)
+            changes.extend(_different_values(reference.get(key), current.get(key), label))
+        return changes
+    if reference == current:
+        return []
+    old = json.dumps(reference, sort_keys=True, default=str)
+    new = json.dumps(current, sort_keys=True, default=str)
+    return [f"{path}: {old} -> {new}"]
+
+
+def _cmd_env(args: argparse.Namespace) -> int:
+    from cofi_nbtest.environment import collect_runtime_context, fingerprint_components
+    from cofi_nbtest.kernel import runtime_environment
+
+    with runtime_environment(ROOT):
+        context = collect_runtime_context(ROOT)
+    environment = context.environment
+    if args.json:
+        print(json.dumps(environment, indent=2, sort_keys=True))
+        return 0
+
+    os_release = environment["system"].get("os_release") or {}
+    print(f"nbtest mode: {context.mode}" + (f" ({context.image_path})" if context.image_path else ""))
+    print(f"environment: {context.environment_id}")
+    print(f"Python: {environment['python']['version']} at {environment['python']['executable']}")
+    print(
+        f"system: {os_release.get('PRETTY_NAME') or environment['system']['system']} "
+        f"({environment['system']['machine']})"
+    )
+    print(f"cofi: {environment['cofi']['version'] or 'not installed'}")
+    print(f"packages: {len(environment['packages'])}")
+    if not args.diff:
+        return 0
+
+    reference_dir = ROOT / "tools" / "nbtest" / "references" / "environments"
+    references = sorted(reference_dir.glob("*.json")) if reference_dir.exists() else []
+    if not references:
+        print("nbtest: no committed reference environments are available yet", file=sys.stderr)
+        return 2
+    current = fingerprint_components(environment)
+    for path in references:
+        try:
+            reference = json.loads(path.read_text(encoding="utf-8"))
+            if reference["environment_id"] != path.stem:
+                raise ValueError("environment ID does not match filename")
+            changes = _different_values(fingerprint_components(reference), current)
+        except (OSError, UnicodeError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            print(f"nbtest: cannot compare {path}: {exc}", file=sys.stderr)
+            return 2
+        print(f"\n{path.stem}: " + ("matches" if not changes else f"{len(changes)} differences"))
+        for change in changes[:40]:
+            print(f"  {change}")
+        if len(changes) > 40:
+            print(f"  ... {len(changes) - 40} more")
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="nbtest", description="Run cofi-examples notebooks into staged copies.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -276,18 +338,24 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="replace staged notebooks whose saved hash cannot be trusted",
     )
     sub.add_parser("report", help="rebuild tools/nbtest/REPORT.md from saved state")
+    env = sub.add_parser("env", help="show the current environment and compare with references")
+    detail = env.add_mutually_exclusive_group()
+    detail.add_argument("--json", action="store_true", help="print the complete environment document")
+    detail.add_argument("--diff", action="store_true", help="compare with committed reference environments")
     args = parser.parse_args(argv)
 
     try:
         if args.command == "report":
             return _cmd_report()
+        if args.command == "env":
+            return _cmd_env(args)
 
         requirement_errors = _requirement_errors()
         if requirement_errors:
             print(
                 f"nbtest: notebook execution requirements cannot import in {sys.executable}:\n"
                 + "\n".join(f"  {error}" for error in requirement_errors)
-                + f"\n        check this environment with: {sys.executable} -m pip check",
+                + f"\n        inspect import paths with: {sys.executable} -m site",
                 file=sys.stderr,
             )
             return 2

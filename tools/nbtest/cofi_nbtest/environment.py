@@ -6,6 +6,7 @@ import json
 import os
 import platform
 import re
+import site
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -283,10 +284,11 @@ def _stable_cofi(cofi: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _environment_id(environment: Dict[str, Any]) -> str:
+def fingerprint_components(environment: Dict[str, Any]) -> Dict[str, Any]:
+    """Fields used by the stable ID and by human-readable reference comparisons."""
     os_release = environment["system"].get("os_release")
     os_release = os_release if isinstance(os_release, dict) else {}
-    stable = {
+    return {
         "schema_version": environment["schema_version"],
         "python": {
             "implementation": environment["python"]["implementation"],
@@ -303,6 +305,10 @@ def _environment_id(environment: Dict[str, Any]) -> str:
         "threading": _stable_threading(environment["threading"]),
         "matplotlib": _stable_matplotlib(environment["matplotlib"]),
     }
+
+
+def _environment_id(environment: Dict[str, Any]) -> str:
+    stable = fingerprint_components(environment)
     encoded = json.dumps(stable, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return "env-" + hashlib.sha256(encoded).hexdigest()[:12]
 
@@ -326,6 +332,9 @@ def collect_runtime_context(root: Path) -> RuntimeContext:
             "version": platform.python_version(),
             "executable": sys.executable,
             "prefix": sys.prefix,
+            "user_site_enabled": site.ENABLE_USER_SITE,
+            "user_base": site.getuserbase(),
+            "user_site": site.getusersitepackages(),
         },
         "system": {
             "system": uname.system,

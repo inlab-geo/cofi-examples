@@ -1,12 +1,52 @@
 #!/usr/bin/env bash
-# nbtest: run cofi-examples notebooks and check them against reference results.
-# See tools/nbtest/DESIGN.md. Uses the python3 of the current environment (local mode).
+# nbtest: run cofi-examples notebooks in the selected local or Apptainer environment.
+# The host Python only reads mode settings; image execution uses the image's Python.
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 if [[ ! -d "$root/examples" || ! -f "$root/tools/nbtest/nbtest_entry.py" ]]; then
     echo "nbtest: cannot find the cofi-examples repository root next to this script" >&2
     exit 2
 fi
+if [[ "$(pwd -P)" != "$root" ]]; then
+    echo "nbtest: run this command from the cofi-examples repository root" >&2
+    exit 2
+fi
 
-exec python3 "$root/tools/nbtest/nbtest_entry.py" "$@"
+settings="$root/tools/nbtest/mode_config.py"
+if [[ "${1:-}" == mode ]]; then
+    shift
+    exec python3 -I "$settings" mode "$@"
+fi
+
+selection="$(python3 -I "$settings" selected)" || exit $?
+if [[ "$selection" == local ]]; then
+    exec python3 "$root/tools/nbtest/nbtest_entry.py" "$@"
+fi
+if [[ "$selection" != image$'\n'* ]]; then
+    echo "nbtest: invalid image-mode setting" >&2
+    exit 2
+fi
+image="${selection#*$'\n'}"
+if ! command -v apptainer >/dev/null 2>&1; then
+    echo "nbtest: image mode requires apptainer on PATH" >&2
+    exit 2
+fi
+
+# Keep user Python and Jupyter startup files out while retaining Fedora's
+# image-owned /usr/local packages. The private base is deliberately empty.
+private_dir="$(mktemp -d /tmp/nbtest-image.XXXXXXXX)"
+trap 'rm -rf -- "$private_dir"' EXIT
+bind_args=()
+if [[ "$root" != "$HOME" && "$root" != "$HOME/"* ]]; then
+    bind_args=(--bind "$root:$root")
+fi
+
+apptainer exec --cleanenv "${bind_args[@]}" \
+    --env NBTEST_MODE=image \
+    --env NBTEST_IMAGE_PATH="$image" \
+    --env PYTHONUSERBASE="$private_dir/userbase" \
+    --env IPYTHONDIR="$private_dir/ipython" \
+    --env JUPYTER_CONFIG_DIR="$private_dir/jupyter-config" \
+    --env JUPYTER_RUNTIME_DIR="$private_dir/jupyter-runtime" \
+    "$image" python3 "$root/tools/nbtest/nbtest_entry.py" "$@"
