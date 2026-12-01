@@ -6,7 +6,8 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
 
 - Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
-  `e202d01`. These commits are pushed to `origin/nbtest`. Slice 2B awaits its Ceres image smoke run.**
+  `e202d01`. These commits are pushed to `origin/nbtest`. The Ceres image smoke run and 2B.1 provenance
+  inspection are complete; the current image has a separate FMM package defect.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
@@ -43,9 +44,9 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
     notebook workflow; update `tools/README.md` and the external image integration documentation. Keep
     `tools/validation/`.
 
-**Current boundary:** step 1 updated the design; step 2's provenance review, local checks, code commit and push
-are complete. The real Ceres image `@smoke` run remains. No policy file, candidate command, comparison, blessing
-or Ceres workflow exists yet.
+**Current boundary:** step 1 updated the design. Step 2's provenance review, local checks, code commit, push and
+real Ceres image `@smoke` run are complete. Public `mode`/`env` commands and the image wrapper remain for a later
+2B slice. No policy file, candidate command, comparison, blessing or Ceres workflow exists yet.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
@@ -167,8 +168,17 @@ future work: recording an environment ID in 2B does not approve it for official 
 under `/home/kitc/cofi-examples/.git`; both were visible inside the image. The tracked vtem_max `.npy` probe
 passed. Apptainer's default home binding therefore preserves tracked side-effect detection for the Ceres layout.
 
-**Next acceptance step:** make the image's intended Python self-contained under `PYTHONNOUSERSITE=1` (or provide
-another prepared `.sif`), then rerun Fedora `@smoke` in the isolated Ceres `nbtest` worktree.
+**Ceres smoke and state inspection (2026-12-01):** A diagnostic run used the real image in the isolated Ceres
+`nbtest` worktree with `--cleanenv`, `PYTHONNOUSERSITE=1`, `/opt/sphinx-venv/bin/python` and a temporary
+`PYTHONPATH` extension to the image-owned `/usr/local/lib64/python3.13/site-packages` and
+`/usr/local/lib/python3.13/site-packages`. Six of seven `@smoke` notebooks completed; FMM tomography failed at
+cell 6 with `StopIteration` in 1.9 s because the image's `pyfm2d` package cannot find `libfm2d*.so`. The run
+completed in 2m 04s with exit 1. Its state recorded mode `image`, environment ID `env-c45ce0c80b58`, and
+Apptainer detection. The run ID matched `state/environment.json`; all seven staged files matched their recorded
+SHA-256 hashes and their state/metadata mode and environment IDs. Side-effect inspection was available, with no
+side effects recorded. Git remained clean. This verifies the 2B.1 Fedora execution and provenance path, including
+failure recording; it does not make this image an approved reference environment. The image needs a self-contained
+interpreter under isolation and the missing `pyfm2d` shared library before an authoritative all-green run.
 
 ### Slice 2B.1: runtime context and provenance
 
@@ -202,7 +212,7 @@ image hashing, validation, blessing and publishing.
 5. The environment ID stays the same after a notebook edit, an unrelated cofi-examples commit and with
    `MPLBACKEND` set in the shell, and changes when an installed package version changes.
 
-**Implementation status (2026-12-01): reviewed and committed as `e202d01`; Ceres acceptance pending**
+**Implementation status (2026-12-01): reviewed and committed as `e202d01`; Ceres provenance acceptance complete**
 
 - Added read-only environment collection and atomic `state/environment.json`: Python, OS distribution/host kernel/
   architecture, installed distribution versions and resolved VCS commits, cofi/repository Git provenance,
