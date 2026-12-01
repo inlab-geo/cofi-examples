@@ -1,8 +1,8 @@
 """Command line for local notebook execution and reporting."""
 
 import argparse
+import importlib
 import importlib.metadata
-import importlib.util
 import signal
 import sys
 import time
@@ -15,8 +15,19 @@ REQUIRED = ("nbclient", "nbformat", "ipykernel", "jupyter_client", "jupyter_core
 DEFAULT_TIMEOUT_S = 10800  # 3 hours per notebook (maintainer decision 2026-11-25)
 
 
-def _missing_requirements() -> List[str]:
-    return [name for name in REQUIRED if importlib.util.find_spec(name) is None]
+def _requirement_errors() -> List[str]:
+    """Import execution requirements, including their transitive dependencies."""
+    errors = []
+    for name in REQUIRED:
+        try:
+            importlib.import_module(name)
+        except ModuleNotFoundError as exc:
+            missing = exc.name or name
+            detail = "not installed" if missing == name else f"missing dependency {missing}"
+            errors.append(f"{name}: {detail}")
+        except (ImportError, OSError) as exc:
+            errors.append(f"{name}: {type(exc).__name__}: {exc}")
+    return errors
 
 
 def _version(dist: str) -> str:
@@ -271,11 +282,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.command == "report":
             return _cmd_report()
 
-        missing = _missing_requirements()
-        if missing:
+        requirement_errors = _requirement_errors()
+        if requirement_errors:
             print(
-                f"nbtest: missing Python packages in {sys.executable}: {', '.join(missing)}\n"
-                f"        install them with: {sys.executable} -m pip install {' '.join(missing)}",
+                f"nbtest: notebook execution requirements cannot import in {sys.executable}:\n"
+                + "\n".join(f"  {error}" for error in requirement_errors)
+                + f"\n        check this environment with: {sys.executable} -m pip check",
                 file=sys.stderr,
             )
             return 2
