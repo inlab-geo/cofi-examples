@@ -167,8 +167,8 @@ future work: recording an environment ID in 2B does not approve it for official 
 under `/home/kitc/cofi-examples/.git`; both were visible inside the image. The tracked vtem_max `.npy` probe
 passed. Apptainer's default home binding therefore preserves tracked side-effect detection for the Ceres layout.
 
-**Next acceptance step:** identify an image Python with nbtest's execution dependencies, then rerun Fedora
-`@smoke` in the isolated Ceres `nbtest` worktree.
+**Next acceptance step:** inspect the image virtualenv's package consistency, repair the missing dependency in
+the intended image environment, then rerun Fedora `@smoke` in the isolated Ceres `nbtest` worktree.
 
 ### Slice 2B.1: runtime context and provenance
 
@@ -228,8 +228,11 @@ image hashing, validation, blessing and publishing.
   before a kernel started: `/usr/local/sbin/python3` could not import `nbclient`, `nbformat`, `ipykernel`,
   `jupyter_client` or `jupyter_core`. The Ceres `nbtest` worktree remained clean. The image also contains
   `/opt/sphinx-venv/bin/python`. A read-only check there found all five execution dependencies plus `cofi`,
-  `pyfm2d` and `pygimli`. Use that interpreter explicitly for the acceptance run; no image rebuild is needed.
-  No notebook outcome or Fedora environment fingerprint was produced by the first attempt.
+  `pyfm2d` and `pygimli`. An explicit run with that interpreter still stopped before notebook execution:
+  importing `nbclient` raised `ModuleNotFoundError: dateutil` through `jupyter_client`. Both attempts left the
+  worktree clean and produced no Fedora environment fingerprint. A focused startup check now imports the runner
+  requirements and reports missing transitive modules before execution; the image's package set still needs
+  inspection or repair before acceptance can proceed.
 
 **Required changes to the 2B.1 draft (review 2026-11-26; completed locally 2026-11-27)**
 
