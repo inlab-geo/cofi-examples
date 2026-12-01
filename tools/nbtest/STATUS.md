@@ -198,11 +198,16 @@ scikit-build-core editable installs can place Python source and the compiled lib
 A local macOS editable install reproduced that split; the corrected import loaded the compiled library and one
 solver-option test passed. A separate wheel install also loaded its packaged library under
 `PYTHONNOUSERSITE=1`. The full Fedora notebook remains untested.
-`inlab-geo/inlab-apptainer` branch `codex/nbtest-reference-image` (commit `0efe201`) pins the corrected commit,
-installs `python-dateutil` directly into `/opt/sphinx-venv`, and adds an isolated import check to `%test`.
-Both branches are pushed. This session cannot authenticate to Ceres, so no replacement SIF has been built or
-accepted. Build from the reviewed image definition on Ceres, inspect the build test and rerun `@smoke` in the
-isolated `nbtest` worktree before approving its environment ID.
+`inlab-geo/inlab-apptainer` branch `codex/nbtest-reference-image` pins the corrected commit and adds an isolated
+import check to `%test`. The first Ceres build from this branch reached `%test` but failed at
+`ModuleNotFoundError: dateutil`; no SIF artifact was left. Listing `python-dateutil` in the venv's ordinary pip
+install was insufficient, likely because pip treated a visible external copy as satisfied. Image-definition
+commit `e9d3d79` now forces a venv-local installation and checks its path and parser import early in `%post`,
+before the expensive PyGIMLi compilation. A temporary local venv confirmed the install and isolated import
+behavior; Fedora verification is still required. Both repair branches are pushed. This session cannot
+authenticate to Ceres, so no replacement SIF has been accepted. Build from the updated image definition on
+Ceres, inspect the early check and final `%test`, then rerun `@smoke` in the isolated `nbtest` worktree before
+approving its environment ID.
 
 ### Slice 2B.1: runtime context and provenance
 
