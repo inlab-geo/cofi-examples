@@ -17,8 +17,13 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   `examples/linear_regression/linear_regression_reduced_likelihood.ipynb` in `cofidev`: two executions succeeded,
   a blessed reference was written, and the second execution validated against it. Temporary-copy acceptance
   detected a changed number and corrupt image, confirmed unavailable/unknown side-effect warnings, and verified
-  cross-environment advisory values, structural failures and source-edit notes. Code and reference files remain
-  uncommitted for review.
+  cross-environment advisory values, structural failures and source-edit notes. Blessing now writes a complete
+  immutable snapshot and atomically switches `reference.json`; a simulated interruption kept the prior reference
+  valid, a completed switch validated, and snapshot corruption was rejected. The reference review found an
+  editable cofi source marked dirty by an unrelated untracked Markdown file, so blessing now records a prominent
+  provenance warning. The notebook's `cofi.__version__` output is `0.2.12`, while distribution metadata reports
+  `0.2.10+45.gc5d2949`; both facts are visible in the notebook/reference provenance and need reconciliation
+  before treating this development baseline as an official scientific reference.
 
 ## Ordered plan (revised 2026-12-02)
 
@@ -52,6 +57,9 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
 works for one local notebook. Comparison still needs the planned automatic exclusions, output annotations,
 broader acceptance and tolerance calibration. Optional candidates and `publish` do not exist yet. Existing
 scheduled validation does not compare nbtest references; any integration belongs to the validation system.
+For the next tolerance calibration, consider relative tolerances of `1e-6` in the reference environment and
+`1e-3` across environments; choose absolute tolerances from observed near-zero results. Current code still uses
+`1e-9`/`1e-12` and `1e-3`/`1e-8` until calibration is performed.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 

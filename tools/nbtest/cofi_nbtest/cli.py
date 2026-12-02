@@ -256,6 +256,107 @@ def _cmd_report() -> int:
     return 0
 
 
+def _cmd_bless(args: argparse.Namespace) -> int:
+    from cofi_nbtest.discover import TargetError, resolve_targets
+    from cofi_nbtest.state import StateError, load_state, save_state
+    from cofi_nbtest.report import write_report
+
+    try:
+        from cofi_nbtest.references import ReferenceError, bless
+    except ModuleNotFoundError as exc:
+        if exc.name == "PIL":
+            print("nbtest: bless requires Pillow in the selected Python environment", file=sys.stderr)
+            return 2
+        raise
+
+    try:
+        notebooks, _ = resolve_targets(ROOT, args.targets)
+        state = load_state(ROOT, require_exists=True)
+        warnings = []
+        for notebook in notebooks:
+            folder, inspection = bless(ROOT, notebook, state)
+            print(f"blessed {notebook.relative_to(ROOT)} -> {folder.relative_to(ROOT)}")
+            metadata = json.loads((folder / "reference.json").read_text(encoding="utf-8"))
+            for effect in metadata.get("side_effects", []):
+                if effect.get("tracked"):
+                    print(
+                        f"WARNING: tracked file {effect['kind']} by {notebook.relative_to(ROOT)}: "
+                        f"{effect['path']}",
+                        file=sys.stderr,
+                    )
+            for warning in metadata.get("provenance_warnings", []):
+                detail = f"{notebook.relative_to(ROOT)}: {warning}"
+                warnings.append(detail)
+                print(f"WARNING: {detail}", file=sys.stderr)
+            if inspection != "available":
+                warning = (
+                    f"{notebook.relative_to(ROOT)}: side-effect inspection {inspection}. "
+                    f"{metadata['warning']}"
+                )
+                warnings.append(warning)
+                print(f"WARNING: {warning}", file=sys.stderr)
+        if state.get("last_run") is not None:
+            state["last_run"]["bless_warnings"] = warnings
+            save_state(ROOT, state)
+            write_report(ROOT, state)
+    except (TargetError, StateError, ReferenceError, OSError) as exc:
+        print(f"nbtest: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    from cofi_nbtest.discover import TargetError, resolve_targets
+    from cofi_nbtest.state import StateError, load_state, save_state
+    from cofi_nbtest.report import write_report
+
+    try:
+        from cofi_nbtest.references import ReferenceError, compare
+    except ModuleNotFoundError as exc:
+        if exc.name == "PIL":
+            print("nbtest: validate requires Pillow in the selected Python environment", file=sys.stderr)
+            return 2
+        raise
+
+    if args.run:
+        result = _cmd_run(argparse.Namespace(targets=args.targets, timeout=DEFAULT_TIMEOUT_S, force=False))
+        if result:
+            return result
+    try:
+        notebooks, _ = resolve_targets(ROOT, args.targets)
+        state = load_state(ROOT, require_exists=True)
+        results = {}
+        failure = False
+        for notebook in notebooks:
+            relative = notebook.relative_to(ROOT).as_posix()
+            differences, same_environment, source_changes, structural = compare(
+                ROOT, notebook, state, args.strict
+            )
+            advisory = not (same_environment or args.strict)
+            status = "changed" if differences else "pass"
+            results[relative] = {
+                "status": status,
+                "advisory": advisory and not structural,
+                "differences": differences,
+                "source_changes": source_changes,
+            }
+            print(f"{relative}: {status}" + (" (cross-environment advisory)" if advisory and not structural else ""))
+            for difference in differences:
+                print(f"  {difference}")
+            for change in source_changes:
+                print(f"  {change} (outputs compared)")
+            if differences and (not advisory or structural):
+                failure = True
+        if state.get("last_run") is not None:
+            state["last_run"]["validation"] = results
+            save_state(ROOT, state)
+            write_report(ROOT, state)
+    except (TargetError, StateError, ReferenceError, OSError) as exc:
+        print(f"nbtest: {exc}", file=sys.stderr)
+        return 2
+    return 1 if failure else 0
+
+
 def _different_values(reference: Any, current: Any, path: str = "") -> List[str]:
     if isinstance(reference, dict) and isinstance(current, dict):
         changes = []
@@ -338,6 +439,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="replace staged notebooks whose saved hash cannot be trusted",
     )
     sub.add_parser("report", help="rebuild tools/nbtest/REPORT.md from saved state")
+    bless = sub.add_parser("bless", help="write reviewable references from trusted staged notebooks")
+    bless.add_argument("targets", nargs="+", help="notebooks, folders, all or @list")
+    validate = sub.add_parser("validate", help="compare staged notebook outputs with references")
+    validate.add_argument("targets", nargs="+", help="notebooks, folders, all or @list")
+    validate.add_argument("--run", action="store_true", help="execute targets before comparing")
+    validate.add_argument("--strict", action="store_true", help="treat cross-environment changes as failures")
     env = sub.add_parser("env", help="show the current environment and compare with references")
     detail = env.add_mutually_exclusive_group()
     detail.add_argument("--json", action="store_true", help="print the complete environment document")
@@ -349,6 +456,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             return _cmd_report()
         if args.command == "env":
             return _cmd_env(args)
+        if args.command == "bless":
+            return _cmd_bless(args)
+        if args.command == "validate":
+            return _cmd_validate(args)
 
         requirement_errors = _requirement_errors()
         if requirement_errors:

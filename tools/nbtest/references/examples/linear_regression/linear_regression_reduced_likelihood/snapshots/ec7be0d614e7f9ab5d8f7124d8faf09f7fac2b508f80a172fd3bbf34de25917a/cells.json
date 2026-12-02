@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "cells": [
+    {
+      "position": 6,
+      "source_sha256": "81abee8919c33cfa21f89efc9adc809830102871b55e0065bcd211756e94c503",
+      "outputs": []
+    },
+    {
+      "position": 7,
+      "source_sha256": "4be061678fa6ebcbbda0645bfcc5a24bcb1a96a1342e5f02a379b98bdd932063",
+      "outputs": []
+    },
+    {
+      "position": 9,
+      "source_sha256": "512b308f365389d88d4cd772e56e1ed264ff2b3dc9fabad491158a839398001f",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1200x800 with 1 Axes>",
+          "image": "fig_9_0.png",
+          "size": [
+            1008,
+            679
+          ]
+        }
+      ]
+    },
+    {
+      "position": 11,
+      "source_sha256": "68a291bce0619b2c209ee89cb98f5423142c615ac5479f2eab6c3dcdca54307c",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "True covariance matrices and datasets defined:\n  - none:      Uses y_observed, Cd shape (20, 20), variance 4.0\n  - scaled:    Uses y_observed, Cd_ref shape (20, 20)\n  - spherical: Uses y_observed, Cd shape (20, 20), variance 4.0\n  - diag:      Uses y_observed_diag, Cd shape (20, 20), varying variances\n               Variance range: [0.521, 1.470]\n  - full:      Uses y_observed_full, Cd shape (20, 20), full covariance\n               Rank: 20\n  - kernel:    Uses y_observed_kernel, sigma_d=2.0, l=1.0\n               Cd shape (20, 20)\n"
+        }
+      ]
+    },
+    {
+      "position": 13,
+      "source_sha256": "ba8af5cfed52cb9007a612def9ce774c2b0c0688439320d0a9be8d1b1e9faf2e",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 2200x500 with 4 Axes>",
+          "image": "fig_13_0.png",
+          "size": [
+            2190,
+            490
+          ]
+        }
+      ]
+    },
+    {
+      "position": 16,
+      "source_sha256": "e28a7552210338a1fd7451eb36cbe0b713304512b176f0fd44cd551782b5b54d",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: True\nEstimated model: [-5.43928719 -5.21807615  1.65107323  0.94944749]\nTrue model:      [-6 -5  2  1]\nError (L2 norm): 0.697325\n\nCovariance check:\n  ML covariance matches input: True\n"
+        }
+      ]
+    },
+    {
+      "position": 18,
+      "source_sha256": "09362069b8471683f944f4db72221d538a7b1a1f8aed72408305adb5b2ef08ba",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: True\nEstimated model: [-5.43928719 -5.21807615  1.65107323  0.94944749]\nError (L2 norm): 0.697325\n\nEstimated scale factor: 2.9923\nTrue scale factor:      4.0000\nScale factor error:     1.0077\n"
+        }
+      ]
+    },
+    {
+      "position": 20,
+      "source_sha256": "8881702a3c3046bfa5361667faf45e552d462d42a637db249ca00062bbbe8888",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: True\nEstimated model: [-5.43928719 -5.21807615  1.65107323  0.94944749]\nError (L2 norm): 0.697325\n\nEstimated variance: 2.9923\nTrue variance:      4.0000\nVariance error:     1.0077\nCovariance is spherical: True\n"
+        }
+      ]
+    },
+    {
+      "position": 22,
+      "source_sha256": "f483d1073ca49d1355d3c7d412f7b22b584cc70a085531a4eb2b7dd803207d25",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: False\nEstimated model: [0. 0. 0. 0.]\nTrue model:      [-6 -5  2  1]\nError (L2 norm): 8.124038\n"
+        }
+      ]
+    },
+    {
+      "position": 24,
+      "source_sha256": "56db2f42d2307bb2c9a167d2fdec29284ca432b3ce3776f73ad82c80c7db9912",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: True\nEstimated model: [-6.03836046 -4.9861559   1.75433618  0.9121053 ]\nTrue model:      [-6 -5  2  1]\nError (L2 norm): 0.264082\n\nComparison with 'diag_legacy' case:\n\nDiagonal variance comparison (first 5 elements):\n  Estimated (legacy): [72.59586547 27.60998464  6.78090518 34.37033371 15.29769866]\n  Estimated (diag):   [3.45924861 3.45365969 3.49116036 3.45281427 3.69103123]\n  True:               [0.87454012 1.45071431 1.23199394 1.09865848 0.65601864]\n  Mean abs error (legacy): 21.2815\n  Mean abs error (diag):   2.5516\n"
+        }
+      ]
+    },
+    {
+      "position": 26,
+      "source_sha256": "490ce4c1d98d42c5e24f41caeda168dbb07e2e786619ee8042551c2c94ef8ad5",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1600x600 with 2 Axes>",
+          "image": "fig_26_0.png",
+          "size": [
+            1590,
+            589
+          ]
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "\nInverse-Gamma Prior Statistics:\n======================================================================\n\u03bd      s      \u03b1=\u03bd/2    \u03b2=\u03bds\u00b2/2    Mode       Mean       Variance  \n----------------------------------------------------------------------\n2.5    0.5    1.25     0.312      0.139      1.250      inf       \n2.5    1.0    1.25     1.250      0.556      5.000      inf       \n2.5    2.0    1.25     5.000      2.222      20.000     inf       \n4      0.5    2.00     0.500      0.167      0.500      inf       \n4      1.0    2.00     2.000      0.667      2.000      inf       \n4      2.0    2.00     8.000      2.667      8.000      inf       \n10     0.5    5.00     1.250      0.208      0.312      0.032552083333333336\n10     1.0    5.00     5.000      0.833      1.250      0.5208333333333334\n10     2.0    5.00     20.000     3.333      5.000      8.333333333333334\n15     0.5    7.50     1.875      0.221      0.288      0.015129101667563207\n15     1.0    7.50     7.500      0.882      1.154      0.2420656266810113\n15     2.0    7.50     30.000     3.529      4.615      3.873050026896181\n"
+        }
+      ]
+    },
+    {
+      "position": 27,
+      "source_sha256": "0f959f03e7e7e08018ee5ae84b4ecc3d59384530e994969247650a3468c64653",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Parameter study: 12 x 12 = 144 combinations\nnu values: [ 2.2  2.5  2.7  2.9  3.   4.   5.   7.   9.  10.  12.  15. ]\ns values:  [0.5  0.55 0.6  0.7  0.72 0.75 0.8  1.   1.5  2.   3.   4.  ]\n\nFine-grained search around known bad point (\u03bd=2.5, s=0.75)\n\nRunning inversions...\n"
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "\nCompleted 144 inversions\nSuccess rate: 135/144\n\nBest result (lowest error):\n  nu=15.0, s=4.0, nu*s^2=240.000\n  Error: 0.259486\n\nBAD results (error > 1.0):\n  nu=2.7  , s=0.72 , nu*s^2=1.400, error=3.3150\n  nu=2.5  , s=0.75 , nu*s^2=1.406, error=3.2931\n  nu=2.2  , s=0.8  , nu*s^2=1.408, error=3.2861\n  nu=2.9  , s=0.7  , nu*s^2=1.421, error=3.2204\n  nu=2.7  , s=0.55 , nu*s^2=0.817, error=2.8787\n\nDefault parameters (nu=4, s=1):\n  nu*s^2=4.0, Error: 0.296365\n"
+        }
+      ]
+    },
+    {
+      "position": 28,
+      "source_sha256": "31aa3fdef586419b9a299d3a674b4df90c419f91d90f050da6044da0e2f31642",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1400x500 with 2 Axes>",
+          "image": "fig_28_0.png",
+          "size": [
+            1389,
+            490
+          ]
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "\n======================================================================\nPARAMETER STUDY SUMMARY\n======================================================================\n\nTrue data variance range: [0.521, 1.470]\nMean true variance: 0.958\n\nOverall error statistics:\n  Mean error:   0.415775\n  Std error:    0.533499\n  Min error:    0.259486\n  Max error:    3.314983\n\nTop 5 parameter combinations (lowest error):\n  nu   s    error        m0        m1       m2       m3\n15.0 4.0 0.259486 -6.047173 -4.992881 1.759619 0.914712\n12.0 4.0 0.259610 -6.046916 -4.992696 1.759466 0.914639\n10.0 4.0 0.259734 -6.046660 -4.992512 1.759314 0.914567\n 9.0 4.0 0.259816 -6.046489 -4.992388 1.759213 0.914519\n15.0 3.0 0.259872 -6.046376 -4.992306 1.759146 0.914486\n\nBottom 5 parameter combinations (highest error):\n nu    s    error        m0        m1       m2       m3\n2.7 0.72 3.314983 -3.602982 -3.347771 0.530394 0.405180\n2.5 0.75 3.293103 -3.618340 -3.360624 0.536385 0.414768\n2.2 0.80 3.286128 -3.623226 -3.364921 0.538902 0.415800\n2.9 0.70 3.220390 -3.669545 -3.405086 0.562608 0.425501\n2.7 0.55 2.878670 -3.933525 -3.583211 0.686139 0.468113\n"
+        }
+      ]
+    },
+    {
+      "position": 29,
+      "source_sha256": "9fa5abbea38da71910aea95352ec304e4c3c7f6b50f5b51d8fbcb204451f9394",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1400x900 with 1 Axes>",
+          "image": "fig_29_0.png",
+          "size": [
+            1389,
+            889
+          ]
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "\nFitted Curves Summary:\n===========================================================================\nTotal curves plotted: 144\nError range: [0.2595, 3.3150]\n\nBest fit:    \u03bd=15.0 , s=4.0  , \u03bds\u00b2=240.000 \u2192 error=0.2595\n\nBad fits (top 5 worst errors):\n  #1: \u03bd=2.7  , s=0.72 , \u03bds\u00b2=1.400 \u2192 error=3.3150\n  #2: \u03bd=2.5  , s=0.75 , \u03bds\u00b2=1.406 \u2192 error=3.2931\n  #3: \u03bd=2.2  , s=0.8  , \u03bds\u00b2=1.408 \u2192 error=3.2861\n  #4: \u03bd=2.9  , s=0.7  , \u03bds\u00b2=1.421 \u2192 error=3.2204\n  #5: \u03bd=2.7  , s=0.55 , \u03bds\u00b2=0.817 \u2192 error=2.8787\n"
+        }
+      ]
+    },
+    {
+      "position": 31,
+      "source_sha256": "dabda9ec0d7d9329be52a753c3d2f4bb45cf4160ace373649c33f58c9eb6885c",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Validation of Recommended Parameters\n===========================================================================\nTrue model: [-6 -5  2  1]\nMean true variance: 0.958\n\nSafe default: \u03bd=4, s=1.5, \u03bds\u00b2=9.0\n  Model: [-6.0239, -4.9730, 1.7454, 0.9072]\n  Error: 0.273360\n\nConservative: \u03bd=4, s=2.0, \u03bds\u00b2=16.0\n  Model: [-6.0338, -4.9823, 1.7516, 0.9106]\n  Error: 0.266759\n\nVery conservative: \u03bd=6, s=2.0, \u03bds\u00b2=24.0\n  Model: [-6.0384, -4.9862, 1.7543, 0.9121]\n  Error: 0.264082\n\nComparison with critical zone (bad) parameters:\n---------------------------------------------------------------------------\n\u03bd=2.7, s=0.72, \u03bds\u00b2=1.400 \u2192 error=3.3150 (BAD)\n\u03bd=2.5, s=0.75, \u03bds\u00b2=1.406 \u2192 error=3.2931 (BAD)\n\u03bd=2.2, s=0.8, \u03bds\u00b2=1.408 \u2192 error=3.2861 (BAD)\n\nConclusion: Recommended parameters (\u03bds\u00b2 >> mean variance) give stable, accurate results.\n"
+        }
+      ]
+    },
+    {
+      "position": 33,
+      "source_sha256": "1e261144db077fcd08e138029f779fa223cd5d35db4a35fb875bb7c8649fb3df",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: True\nEstimated model: [-5.16332608 -4.84881026  1.4916057   0.87871705]\nTrue model:      [-6 -5  2  1]\nError (L2 norm): 0.998026\n\nFull covariance comparison:\n  Frobenius norm error: 21.2529\n  Relative error:       3.4479\n  Is symmetric:         True\n"
+        }
+      ]
+    },
+    {
+      "position": 35,
+      "source_sha256": "243d879ec2bd8ba35ed7d0a383f6bc7afdb9b5ea6bdad4bae092801f6bc2d2ac",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: True\nEstimated model: [-6.63881854 -6.77205571  2.10660905  1.13064813]\nTrue model:      [-6 -5  2  1]\nError (L2 norm): 1.891218\n\nNoise parameter estimates:\n  l:       1.1396  (true: 1.0)\n  sigma_d: 2.3592  (true: 2.0)\n"
+        }
+      ]
+    },
+    {
+      "position": 37,
+      "source_sha256": "84a27a632c832b77f60a8ba505f5a237444c26a063cad798279387952bdaa90d",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: True\nEstimated model: [-6.63848214 -6.77212032  2.10657692  1.13065071]\nTrue model:      [-6 -5  2  1]\nError (L2 norm): 1.891163\n\nNoise parameter estimates:\n  sigma_d: 2.3594  (true: 2.0)\n  l:       1.1396  (true: 1.0)\n"
+        }
+      ]
+    },
+    {
+      "position": 39,
+      "source_sha256": "b0e9887442928fc398dcea11e2a5901de22880afb0aa88c107fe35fae2a5a2da",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 2200x500 with 4 Axes>",
+          "image": "fig_39_0.png",
+          "size": [
+            2190,
+            490
+          ]
+        }
+      ]
+    },
+    {
+      "position": 40,
+      "source_sha256": "19cbcca235f677ae4f0bf300ea8be97049eff704639e39dc6c0f431f88ce774e",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "======================================================================\nDataset 1: y_observed (Spherical Noise, \u03c3\u00b2 = 4)\n======================================================================\n       Case        m0        m1       m2       m3    Error\n       True -6.000000 -5.000000 2.000000 1.000000 0.000000\n     'none' -5.439287 -5.218076 1.651073 0.949447 0.697325\n   'scaled' -5.439287 -5.218076 1.651073 0.949447 0.697325\n'spherical' -5.439287 -5.218076 1.651073 0.949447 0.697325\n\n======================================================================\nDataset 2: y_observed_diag (Diagonal Noise, varying variances)\n======================================================================\n         Case       m0        m1       m2       m3    Error\n         True -6.00000 -5.000000 2.000000 1.000000 0.000000\n       'diag' -6.03836 -4.986156 1.754336 0.912105 0.264082\n'diag_legacy'  0.00000  0.000000 0.000000 0.000000 8.124038\n\n======================================================================\nDataset 3: y_observed_full (Full Correlated Noise)\n======================================================================\n  Case        m0       m1       m2       m3    Error\n  True -6.000000 -5.00000 2.000000 1.000000 0.000000\n'full' -5.163326 -4.84881 1.491606 0.878717 0.998026\n\n======================================================================\nDataset 4: y_observed_kernel (Kernel Correlated Noise, \u03c3_d=2, l=1)\n======================================================================\n         Case        m0        m1       m2       m3    Error\n         True -6.000000 -5.000000 2.000000 1.000000 0.000000\n     'kernel' -6.638819 -6.772056 2.106609 1.130648 1.891218\n'kernel_full' -6.638482 -6.772120 2.106577 1.130651 1.891163\n\nNoise parameter estimates:\n  kernel:      l=1.1396 (true: 1.0), sigma_d=2.3592 (true: 2.0)\n  kernel_full: l=1.1396 (true: 1.0), sigma_d=2.3594 (true: 2.0)\n\n======================================================================\nNote: Results across datasets are NOT directly comparable since\neach dataset has different noise realizations.\n======================================================================\n"
+        }
+      ]
+    },
+    {
+      "position": 42,
+      "source_sha256": "dd06de1e479c9e01ab30a7f5e8c37eb13063200b13f2c1c41065a7fca5f9cf97",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1200x3200 with 32 Axes>",
+          "image": "fig_42_0.png",
+          "size": [
+            1158,
+            3197
+          ]
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "\nCovariance Matrix Comparison:\n============================================================\nCase 'none':\n  Frobenius norm error: 0.000000\n  Relative error:       0.000000\n\nCase 'scaled':\n  Frobenius norm error: 4.506564\n  Relative error:       0.251925\n\nCase 'spherical':\n  Frobenius norm error: 4.506564\n  Relative error:       0.251925\n\nCase 'diag':\n  Frobenius norm error: 11.495863\n  Relative error:       2.561436\n\nCase 'diag_legacy':\n  Frobenius norm error: 144.656107\n  Relative error:       32.231367\n\nCase 'full':\n  Frobenius norm error: 21.252857\n  Relative error:       3.447852\n\nCase 'kernel (sorted)':\n  Frobenius norm error: 20.839629\n  Relative error:       0.470542\n\nCase 'kernel_full (sorted)':\n  Frobenius norm error: 20.851692\n  Relative error:       0.470814\n\n"
+        }
+      ]
+    },
+    {
+      "position": 44,
+      "source_sha256": "49f6d4e3bb6a265e0d73d748c71dc5b0416684803215cbe7cf6f82f9fd71c5d3",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Rank-1 noise dataset created:\n  Noise direction (first 5): [-0.19721018  0.18117274  0.05140445 -0.2736259  -0.1051056 ]\n  Noise amplitude: 1.4747\n  True Cd rank: 1\n  True Cd shape: (20, 20)\n"
+        }
+      ]
+    },
+    {
+      "position": 45,
+      "source_sha256": "8928a0bc2b2d2633ffb6490ff2f303c5fc2d0bba8b1560f050bf95b7676f8c5f",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Success: True\nEstimated model: [-5.8025229  -5.01016718  1.87417982  0.96445383]\nTrue model:      [-6 -5  2  1]\nError (L2 norm): 0.237054\n"
+        }
+      ]
+    },
+    {
+      "position": 46,
+      "source_sha256": "7b233582c54389219c892e3c3fe67b36a9e97b5b2a8762b377a8e21087f441b9",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "============================================================\nRANK-1 COVARIANCE ANALYSIS\n============================================================\n\nMatrix ranks:\n  True Cd rank:      1\n  Estimated Cd rank: 1\n\nDirection alignment (|v_true \u00b7 v_est|): 0.878102\n  (1.0 = perfect alignment)\nAlignment with true noise direction:    0.878102\n\nCovariance matrix comparison:\n  Frobenius norm error: 2.909965\n  Relative error:       0.727491\n\nLargest eigenvalue:\n  True:      4.000000\n  Estimated: 1.676946\n"
+        }
+      ]
+    },
+    {
+      "position": 47,
+      "source_sha256": "695327b1177a4dc0b07816bd8f8a73811ac09d598750fbb89ebbd55a81a79670",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1600x400 with 5 Axes>",
+          "image": "fig_47_0.png",
+          "size": [
+            1576,
+            390
+          ]
+        }
+      ]
+    },
+    {
+      "position": 49,
+      "source_sha256": "8da3be1c9f40263005b57bb263ed9649eef3f580f2082e5836f4b6af43670194",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "cofi 0.2.12\nnumpy 2.4.2\nscipy 1.17.0\nmatplotlib 3.10.8\npandas 3.0.1\n"
+        }
+      ]
+    }
+  ]
+}

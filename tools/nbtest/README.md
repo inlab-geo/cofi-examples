@@ -94,6 +94,9 @@ In an environment that runs the selected notebook (verified with `cofidev` for t
 successful staged copy, the unchanged original, matching hashes and the recorded environment document. The
 per-notebook `reference.json` records provenance and whether Git side-effect inspection was available. Missing
 inspection produces a warning in the terminal, report and reference metadata, but does not block blessing.
+An editable cofi checkout with uncommitted or untracked files also produces a review warning.
+It points to a complete, immutable `snapshots/<sha256>/` folder; an interrupted blessing leaves the previous
+reference active. Pillow is required for `bless` and `validate`, but ordinary `run` does not import it.
 `validate` checks output structure, numeric text and whether figures load before comparing image pixels; it
 writes its findings to the terminal and `REPORT.md`. A same-environment difference exits 1; a different
 environment uses advisory tolerances unless `--strict` is given. Missing references and structural changes fail.

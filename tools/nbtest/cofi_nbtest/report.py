@@ -99,6 +99,21 @@ def render_report(root: Path, state: Dict[str, Any]) -> str:
                     f"- {effect.get('kind')}: `{_escape(effect.get('path'))}`{tracked}"
                 )
             lines.append("")
+    warnings = run.get("bless_warnings", [])
+    if warnings:
+        lines.extend(["", "## Blessing warnings", ""])
+        for warning in warnings:
+            lines.append(f"- **REVIEW:** {_escape(warning)}")
+    validation = run.get("validation", {})
+    if validation:
+        lines.extend(["", "## Validation", ""])
+        for path, result in validation.items():
+            note = " (cross-environment advisory)" if result.get("advisory") else ""
+            lines.append(f"- `{_escape(path)}`: **{_escape(result.get('status'))}**{note}")
+            for difference in result.get("differences", []):
+                lines.append(f"  - {_escape(difference)}")
+            for change in result.get("source_changes", []):
+                lines.append(f"  - {_escape(change)} (outputs compared)")
     return "\n".join(lines).rstrip() + "\n"
 
 

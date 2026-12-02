@@ -89,9 +89,11 @@ Committed in `tools/nbtest/references/`, mirroring repo paths, one folder per no
 references/
 ├── environments/<id>.json                   # each environment some notebook was blessed in
 └── examples/fmm_tomography/fmm_tomography/
-    ├── reference.json                       # source hash, environment ID, side effects/inspection warning
-    ├── cells.json                           # source hashes, output order, text and image metadata per code cell
-    └── fig_<cell>_<n>.png                   # figures, downscaled (about 400 px wide; open question)
+    ├── reference.json                       # atomic pointer, source hash, environment ID, side effects
+    └── snapshots/<sha256>/                  # immutable payload, checked before comparison
+        ├── environment.json                 # complete blessing provenance
+        ├── cells.json                       # source hashes, output order, text and image metadata
+        └── fig_<cell>_<n>.png               # figures, downscaled to 400 px
 ```
 
 - Each notebook's references record the blessing environment ID and source notebook hash. Its complete
@@ -104,10 +106,16 @@ references/
   the report. Review files created by the notebook before accepting this reference."
 - When inspection is available for the staged run, `reference.json` also carries the detected side-effect paths,
   change kinds and Git-tracked flags. Blessing prints a warning for tracked changes.
+- An editable cofi checkout reported as dirty also produces a review warning in `reference.json`, the terminal
+  and `REPORT.md`. It does not prevent local blessing.
 - The first local implementation stores output text in `cells.json` and decodable figures as 400-pixel PNGs.
   It uses a shared extractor for blessing and comparison. Text comparison aligns numeric tokens by surrounding
   text before applying the documented tolerances; later work will add the planned machine-dependent exclusions,
   richer annotations and broader notebook coverage.
+- Blessing builds a complete immutable snapshot in ignored `state/`, moves it into `snapshots/`, then atomically
+  replaces `reference.json`. An interruption before that last write leaves the previous complete snapshot active;
+  validation verifies the snapshot digest before reading outputs. Older snapshots can be reviewed and pruned
+  separately after the new reference is accepted.
 - Anyone may generate these files locally. Only a GitHub user with write access may publish them directly to
   the upstream repository; fork contributors may submit them for review. Reference changes become official when
   a write-access maintainer merges them. Review covers the notebook, results and environment provenance.
@@ -345,3 +353,5 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Local blessing and publication policy (2026-12-02) | `bless` writes references from any successful environment with complete provenance; `--candidate` remains an optional preview. Only a GitHub user with write access may publish directly to upstream; fork contributors may submit reference PRs for maintainer review. No approved-environment allowlist or mandatory premerge Ceres run is used. |
 | Side-effect warning and validation boundary (2026-12-02) | `bless` proceeds when Git side-effect inspection failed or its status is unknown for an older staged run, but warns automatically in the terminal, report and per-notebook reference metadata. Scheduled Ceres integration belongs to the separate validation-system redesign. |
 | First local reference slice (2026-12-02) | Use one shared output extractor for `bless` and `validate`, a versioned reference, text values and loadable PNG figures. Verify one passing notebook and deliberate numeric, image and side-effect warning cases before extending to all examples. |
+| Atomic reference snapshot (2026-12-02) | Build immutable cells, figures and environment provenance first; atomically switch a verified manifest only after the complete snapshot exists. An interrupted re-bless cannot mix files from two runs. |
+| Dirty cofi provenance warning (2026-12-02) | Allow local blessing from editable sources, but make a dirty cofi checkout visible to reviewers in reference metadata and the report. |
