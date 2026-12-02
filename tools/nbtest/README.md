@@ -130,6 +130,15 @@ case at its default; an omitted `rtol` or `atol` also inherits the default. The 
 reason and configuration hash appear in the terminal and report. Invalid configuration stops validation before
 any `--run` execution. `run` and `bless` do not read the tolerance configuration.
 
+## Checking scientific results
+
+Output comparison detects changes in what a notebook displays; it cannot inspect every in-memory result. The
+reduced-likelihood regression notebook includes a reproducibility cell that checks its inversion result and
+covariance, then prints named model values. A failed check makes `run` fail, while `validate` compares the printed
+values with the reference using the numeric policy above. Add comparable checks to a notebook after identifying
+its meaningful result and measuring normal variation. Generated files are currently listed as side effects;
+their contents are not compared with references. See `DESIGN.md` for the coverage boundary.
+
 This is an initial slice: machine-dependent text exclusions, annotated staged notebooks, optional candidates,
 full smoke coverage and `publish` have not been implemented yet. The scheduled Ceres validation system does not
 use these references yet.
