@@ -108,8 +108,21 @@ def render_report(root: Path, state: Dict[str, Any]) -> str:
     if validation:
         lines.extend(["", "## Validation", ""])
         for path, result in validation.items():
-            note = " (cross-environment advisory)" if result.get("advisory") else ""
+            match = result.get("environment_match")
+            context = "no reference" if match is None else (
+                "same environment" if match else "different environment"
+            )
+            note = f" ({context}{'; advisory' if result.get('advisory') else ''})"
             lines.append(f"- `{_escape(path)}`: **{_escape(result.get('status'))}**{note}")
+            numeric = result.get("numeric_tolerance")
+            if numeric:
+                lines.append(
+                    f"  - Numeric tolerance: `rtol={numeric['rtol']:g}`, `atol={numeric['atol']:g}` "
+                    f"({_escape(numeric['kind'])}; {_escape(numeric['source'])}; "
+                    f"config `{_escape(numeric['config_sha256'][:12])}`)"
+                )
+                if numeric.get("reason"):
+                    lines.append(f"  - Override reason: {_escape(numeric['reason'])}")
             for difference in result.get("differences", []):
                 lines.append(f"  - {_escape(difference)}")
             for change in result.get("source_changes", []):

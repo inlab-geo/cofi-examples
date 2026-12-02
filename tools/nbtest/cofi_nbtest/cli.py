@@ -309,6 +309,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     from cofi_nbtest.discover import TargetError, resolve_targets
     from cofi_nbtest.state import StateError, load_state, save_state
     from cofi_nbtest.report import write_report
+    from cofi_nbtest.tolerances import ToleranceError, load_tolerances
 
     try:
         from cofi_nbtest.references import ReferenceError, compare
@@ -317,6 +318,12 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             print("nbtest: validate requires Pillow in the selected Python environment", file=sys.stderr)
             return 2
         raise
+
+    try:
+        config = load_tolerances(ROOT)
+    except ToleranceError as exc:
+        print(f"nbtest: {exc}", file=sys.stderr)
+        return 2
 
     if args.run:
         result = _cmd_run(argparse.Namespace(targets=args.targets, timeout=DEFAULT_TIMEOUT_S, force=False))
@@ -329,23 +336,40 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         failure = False
         for notebook in notebooks:
             relative = notebook.relative_to(ROOT).as_posix()
-            differences, same_environment, source_changes, structural = compare(
-                ROOT, notebook, state, args.strict
+            differences, same_environment, source_changes, structural, numeric = compare(
+                ROOT, notebook, state, config, args.strict
             )
-            advisory = not (same_environment or args.strict)
+            advisory = bool(args.advisory and differences and not structural)
             status = "changed" if differences else "pass"
             results[relative] = {
                 "status": status,
-                "advisory": advisory and not structural,
+                "advisory": advisory,
+                "environment_match": same_environment,
                 "differences": differences,
                 "source_changes": source_changes,
+                "numeric_tolerance": None if numeric is None else {
+                    "rtol": numeric.rtol,
+                    "atol": numeric.atol,
+                    "kind": numeric.kind,
+                    "source": numeric.source,
+                    "reason": numeric.reason,
+                    "config_sha256": numeric.config_sha256,
+                },
             }
-            print(f"{relative}: {status}" + (" (cross-environment advisory)" if advisory and not structural else ""))
+            context = "no reference" if same_environment is None else (
+                "reference environment" if same_environment else "different environment"
+            )
+            print(f"{relative}: {status} ({context}{'; advisory' if advisory else ''})")
+            if numeric is not None:
+                print(
+                    f"  numeric tolerance: rtol={numeric.rtol:g}, atol={numeric.atol:g} "
+                    f"({numeric.kind}, {numeric.source}; config {numeric.config_sha256[:12]})"
+                )
             for difference in differences:
                 print(f"  {difference}")
             for change in source_changes:
                 print(f"  {change} (outputs compared)")
-            if differences and (not advisory or structural):
+            if differences and not advisory:
                 failure = True
         if state.get("last_run") is not None:
             state["last_run"]["validation"] = results
@@ -444,7 +468,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     validate = sub.add_parser("validate", help="compare staged notebook outputs with references")
     validate.add_argument("targets", nargs="+", help="notebooks, folders, all or @list")
     validate.add_argument("--run", action="store_true", help="execute targets before comparing")
-    validate.add_argument("--strict", action="store_true", help="treat cross-environment changes as failures")
+    validate.add_argument("--strict", action="store_true", help="use same-environment tolerances even when environments differ")
+    validate.add_argument("--advisory", action="store_true", help="report content differences without failing (structural changes still fail)")
     env = sub.add_parser("env", help="show the current environment and compare with references")
     detail = env.add_mutually_exclusive_group()
     detail.add_argument("--json", action="store_true", help="print the complete environment document")

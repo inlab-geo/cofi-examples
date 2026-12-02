@@ -20,8 +20,9 @@ from cofi_nbtest.discover import staged_path
 from cofi_nbtest.environment import fingerprint_components
 from cofi_nbtest.fileio import atomic_write_text
 from cofi_nbtest.state import sha256_file, utc_now
+from cofi_nbtest.tolerances import NumericTolerance, ToleranceConfig
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 REFERENCE_ROOT = Path("tools/nbtest/references")
 WARNING = (
     "Side-effect inspection was not confirmed for this notebook; generated or changed "
@@ -115,7 +116,7 @@ def _staged(root: Path, original: Path, state: Dict[str, Any]) -> Tuple[Any, Dic
 
 def _image(payload: str) -> Tuple[Image.Image, Tuple[int, int]]:
     try:
-        raw = base64.b64decode(payload, validate=False)
+        raw = base64.b64decode(payload, validate=True)
         with Image.open(io.BytesIO(raw)) as opened:
             if opened.format != "PNG":
                 raise ValueError("image/png payload is not PNG")
@@ -124,8 +125,25 @@ def _image(payload: str) -> Tuple[Image.Image, Tuple[int, int]]:
             image = opened.convert("RGB")
         image.thumbnail((400, 400), Image.Resampling.LANCZOS)
         return image, size
-    except (ValueError, OSError, base64.binascii.Error) as exc:
+    except (TypeError, ValueError, OSError, base64.binascii.Error) as exc:
         raise ReferenceError(f"image/png cannot be decoded: {exc}") from None
+
+
+def _other_mime_data(mime: str, value: Any) -> Any:
+    """Preserve every non-PNG MIME value; verify binary images before hashing them."""
+    if mime.startswith("image/") and mime != "image/svg+xml":
+        try:
+            raw = base64.b64decode(value, validate=True)
+            with Image.open(io.BytesIO(raw)) as opened:
+                opened.load()
+                size = list(opened.size)
+        except (TypeError, ValueError, OSError, base64.binascii.Error) as exc:
+            raise ReferenceError(f"{mime} cannot be decoded: {exc}") from None
+        return {"sha256": hashlib.sha256(raw).hexdigest(), "size": size}
+    try:
+        return json.loads(json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False))
+    except (TypeError, ValueError) as exc:
+        raise ReferenceError(f"{mime} output cannot be saved as JSON: {exc}") from None
 
 
 def extract(notebook: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Image.Image]]:
@@ -150,6 +168,13 @@ def extract(notebook: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Image.Image]
             elif kind in ("display_data", "execute_result"):
                 data = output.get("data", {})
                 part["text"] = str(data.get("text/plain", ""))
+                part["text_present"] = "text/plain" in data
+                part["rich_data"] = {
+                    mime: _other_mime_data(mime, value)
+                    for mime, value in data.items()
+                    if mime not in ("text/plain", "image/png")
+                }
+                part["metadata"] = dict(output.get("metadata", {}))
                 if "image/png" in data:
                     image, size = _image(data["image/png"])
                     name = f"fig_{index}_{output_index}.png"
@@ -159,8 +184,9 @@ def extract(notebook: Any) -> Tuple[List[Dict[str, Any]], Dict[str, Image.Image]
             elif kind == "error":
                 part["ename"] = output.get("ename")
                 part["evalue"] = output.get("evalue")
+                part["traceback"] = list(output.get("traceback", []))
             else:
-                part["data"] = dict(output.get("data", {}))
+                raise ReferenceError(f"cell {index} output {output_index}: unsupported output type {kind!r}")
             item["outputs"].append(part)
         cells.append(item)
     return cells, images
@@ -213,7 +239,7 @@ def bless(root: Path, original: Path, state: Dict[str, Any]) -> Tuple[Path, str]
         "provenance_warnings": provenance_warnings,
     }
     payloads = {
-        "cells.json": (json.dumps({"schema_version": 1, "cells": cells}, indent=2) + "\n").encode("utf-8"),
+        "cells.json": (json.dumps({"schema_version": SCHEMA_VERSION, "cells": cells}, indent=2) + "\n").encode("utf-8"),
         "environment.json": (json.dumps(environment, indent=2, sort_keys=True) + "\n").encode("utf-8"),
     }
     for name, image in images.items():
@@ -281,20 +307,23 @@ def _text_differences(reference: str, current: str, rtol: float, atol: float) ->
                     if not _numeric_close(a, b, rtol, atol):
                         differences.append(f"number {right[1]} differs from {left[1]}")
         else:
-            differences.append("text or output structure changed")
+            differences.append("nonnumeric text or numeric layout changed")
     return differences
 
 
 def compare(
-    root: Path, original: Path, state: Dict[str, Any], strict: bool = False
-) -> Tuple[List[str], bool, List[str], bool]:
+    root: Path, original: Path, state: Dict[str, Any], config: ToleranceConfig, strict: bool = False
+) -> Tuple[List[str], bool | None, List[str], bool, NumericTolerance | None]:
     notebook, record = _staged(root, original, state)
     folder = reference_dir(root, original)
     if not (folder / "reference.json").is_file():
-        return ["no reference; run bless to create one"], True, [], True
+        return ["no reference; run bless to create one"], None, [], True, None
     metadata = _json(folder / "reference.json")
     if metadata.get("schema_version") != SCHEMA_VERSION:
-        raise ReferenceError(f"{folder}: unsupported reference schema")
+        raise ReferenceError(
+            f"{folder}: unsupported reference schema; rerun and bless this notebook "
+            "with the current nbtest version"
+        )
     snapshot = _active_snapshot(folder, metadata)
     saved = _json(snapshot / "cells.json")
     saved_environment = _json(snapshot / "environment.json")
@@ -308,7 +337,10 @@ def compare(
     if not isinstance(previous, list):
         raise ReferenceError(f"{folder}: invalid cells.json")
     same_environment = record["environment_id"] == metadata.get("environment_id")
-    rtol, atol, image_limit = (1e-6, 1e-12, 0.5) if same_environment or strict else (1e-3, 1e-8, 10.0)
+    kind = "same_environment" if same_environment or strict else "different_environment"
+    numeric = config.resolve(original.relative_to(root).as_posix(), kind)
+    rtol, atol = numeric.rtol, numeric.atol
+    image_limit = 0.5 if kind == "same_environment" else 10.0
     differences: List[str] = []
     source_changes: List[str] = []
     structural = False
@@ -332,10 +364,18 @@ def compare(
                 differences.append(f"{prefix}: output type changed")
                 structural = True
                 continue
-            for field in ("name", "ename", "evalue", "data"):
+            for field in ("name", "ename", "evalue", "traceback", "metadata", "text_present"):
                 if left.get(field) != right.get(field):
                     differences.append(f"{prefix}: {field} changed")
                     structural = True
+            old_mime = left.get("rich_data", {})
+            new_mime = right.get("rich_data", {})
+            if set(old_mime) != set(new_mime):
+                differences.append(f"{prefix}: MIME types changed: {sorted(old_mime)} -> {sorted(new_mime)}")
+                structural = True
+            for mime in sorted(set(old_mime) & set(new_mime)):
+                if old_mime[mime] != new_mime[mime]:
+                    differences.append(f"{prefix}: {mime} content changed")
             differences.extend(f"{prefix}: {item}" for item in _text_differences(
                 str(left.get("text", "")), str(right.get("text", "")), rtol, atol
             ))
@@ -361,4 +401,4 @@ def compare(
                 except (OSError, KeyError, ValueError) as exc:
                     differences.append(f"{prefix}: reference image cannot be loaded: {exc}")
                     structural = True
-    return differences, same_environment, source_changes, structural
+    return differences, same_environment, source_changes, structural, numeric

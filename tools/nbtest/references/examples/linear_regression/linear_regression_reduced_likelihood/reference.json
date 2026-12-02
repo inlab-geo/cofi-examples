@@ -1,15 +1,15 @@
 {
-  "blessed_at": "2026-12-02T02:10:31+00:00",
+  "blessed_at": "2026-12-02T04:12:23+00:00",
   "environment_id": "env-5ed8928acfff",
   "mode": "local",
   "notebook": "examples/linear_regression/linear_regression_reduced_likelihood.ipynb",
   "provenance_warnings": [
     "cofi was installed from a Git checkout with uncommitted or untracked files; review the source state before accepting this reference."
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "side_effect_inspection": "available",
   "side_effects": [],
-  "snapshot": "ec7be0d614e7f9ab5d8f7124d8faf09f7fac2b508f80a172fd3bbf34de25917a",
+  "snapshot": "1e1a7050b9ca41634887ec043ca7f7ee01c2d306c4eb44574ab3f5bf6e2bb5dd",
   "source_sha256": "8ecc786cb9af8eb723faa57535d5be4d844d13afd68846148c64acd8900f31ab",
   "warning": null
 }
