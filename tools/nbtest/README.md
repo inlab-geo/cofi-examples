@@ -6,6 +6,8 @@ environment. Local and Apptainer image modes are available. A first local numeri
 and reference blessing slice is available; candidate previews and publishing remain future work.
 
 The design and development record live in [`DESIGN.md`](DESIGN.md) and [`STATUS.md`](STATUS.md).
+The first repeated-run measurements and current numeric tolerance choices are in
+[`TOLERANCE_CALIBRATION.md`](TOLERANCE_CALIBRATION.md).
 
 ## Choose an environment
 

@@ -172,14 +172,15 @@ Everything a notebook produces, by default: numbers in outputs, figures, errors,
   stderr (warnings are listed as new/gone, not compared). **Never exclude numbers by unit alone** — seconds are
   physical results in travel-time and receiver-function examples.
 - **Figures:** a change of image size is reported as a difference in its own right; images are resized to a common
-  size and compared with matplotlib's `compare_images` (RMS on 0–255).
+  size and compared with RGB root-mean-square pixel difference (RMS on 0–255). The current implementation uses
+  Pillow to decode and resize figures before this comparison.
 - **Tolerances:** fixed defaults, strict when the current environment ID equals the notebook's reference
   environment ID and loose otherwise. Cross-environment differences are reported for review. No environment
   allowlist blocks blessing.
 
 | | Same environment as reference | Different environment |
 | --- | --- | --- |
-| Numbers `rtol` / `atol` (`numpy.isclose` rule) | 1e-9 / 1e-12 | 1e-3 / 1e-8 |
+| Numbers `rtol` / `atol` (`numpy.isclose` rule) | 1e-6 / 1e-12 | 1e-3 / 1e-8 |
 | Figures, RMS | 0.5 | 10 |
 
 ## Statuses
@@ -355,3 +356,4 @@ references may be reviewed and merged without waiting for a scheduled run.
 | First local reference slice (2026-12-02) | Use one shared output extractor for `bless` and `validate`, a versioned reference, text values and loadable PNG figures. Verify one passing notebook and deliberate numeric, image and side-effect warning cases before extending to all examples. |
 | Atomic reference snapshot (2026-12-02) | Build immutable cells, figures and environment provenance first; atomically switch a verified manifest only after the complete snapshot exists. An interrupted re-bless cannot mix files from two runs. |
 | Dirty cofi provenance warning (2026-12-02) | Allow local blessing from editable sources, but make a dirty cofi checkout visible to reviewers in reference metadata and the report. |
+| Local tolerance calibration (2026-12-02) | Three runs each of reduced-likelihood regression, xray tomography and slime mould showed exact aligned numbers in the first two, changing progress text in xray, and substantive stochastic differences in slime mould. Use `rtol=1e-6` in the reference environment and keep `1e-3` across environments; leave absolute and image thresholds provisional pending broader evidence. See `TOLERANCE_CALIBRATION.md`. |

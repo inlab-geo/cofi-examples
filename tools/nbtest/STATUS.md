@@ -27,8 +27,15 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   `0.2.10+45.gc5d2949`; both facts are visible in the notebook/reference provenance and need reconciliation
   before treating this development baseline as an official scientific reference.
 - Step 1 review is complete: a fresh `cofidev` run validated against the committed local reference; deliberate
-  number, image, structure, source-edit, side-effect and interruption cases were checked. The worktree is clean;
-  the commit has not been pushed.
+  number, image, structure, source-edit, side-effect and interruption cases were checked. Its commit has not been
+  pushed.
+- Local tolerance calibration completed nine successful executions across three notebooks in `cofidev`.
+  All runs reported the same `env-5ed8928acfff` environment ID.
+  Reduced-likelihood regression had 1,094 aligned numeric pairs and 16 figure pairs with no differences.
+  Xray tomography had 116 aligned numeric pairs and eight figure pairs with no differences, but 16 varying
+  tqdm progress outputs. Slime mould had 45/92 numeric failures at `rtol=1e-6`, 30/92 at `rtol=1e-3`, image
+  RMS up to 20.57 and output-structure changes. See `TOLERANCE_CALIBRATION.md`; raw copies and analysis are
+  ignored under `state/tolerance_calibration_20261202/`.
 
 ## Ordered plan (revised 2026-12-02)
 
@@ -62,9 +69,9 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
 works for one local notebook. Comparison still needs the planned automatic exclusions, output annotations,
 broader acceptance and tolerance calibration. Optional candidates and `publish` do not exist yet. Existing
 scheduled validation does not compare nbtest references; any integration belongs to the validation system.
-For the next tolerance calibration, consider relative tolerances of `1e-6` in the reference environment and
-`1e-3` across environments; choose absolute tolerances from observed near-zero results. Current code still uses
-`1e-9`/`1e-12` and `1e-3`/`1e-8` until calibration is performed.
+The same-environment relative tolerance is now `1e-6`; cross-environment remains `1e-3`. The existing absolute
+tolerances (`1e-12` and `1e-8`) remain provisional: the sampled near-zero values did not drift, and these runs
+did not cross OS or CPU types. Progress-output handling and stochastic examples remain comparison work.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
