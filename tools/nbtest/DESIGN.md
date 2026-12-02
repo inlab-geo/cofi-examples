@@ -155,7 +155,25 @@ variables such as `MPLBACKEND`.
 
 ## What is compared
 
-Everything a notebook produces, by default: numbers in outputs, figures, errors, which cells produce output.
+Notebook output bundles are compared by default: numbers in displayed text, figures, errors and which cells
+produce output. This does not cover every in-memory array or generated file, and a successful run does not prove
+that a displayed result is scientifically correct.
+
+### Scientific coverage boundary (2026-12-02)
+
+An audit of the 39 checked-in notebooks found 545 saved output records, including 197 PNGs and 28 rich HTML or
+Markdown values. Four notebooks have no saved outputs. These counts describe checked-in copies, not fresh runs.
+The current reference set covers one notebook. Generic comparison can miss changes hidden by truncated object
+displays or 400-pixel figure reduction; it can also flag harmless progress text or HTML formatting changes.
+Side-effect detection records file paths but does not compare generated file contents. References preserve prior
+behavior and require scientific review before acceptance.
+
+Begin with ordinary Python assertions and stable, named printed metrics in one deterministic notebook. An
+assertion fails notebook execution; named metrics are compared to the blessed reference using the existing numeric
+tolerances. Add checks to further notebooks based on their actual scientific outputs. A later file-producing pilot
+should establish which generated artifacts need content checks. Keep the numeric policy in `tolerances.json`; do
+not add a second configuration format until a concrete pilot needs one. A generic `record(...)` helper remains
+deferred.
 
 - **Cell matching:** by source hash and position; cell ids are only a hint, because nbformat assigns random ids
   when reading the 15 notebooks still in nbformat 4.4. Edited code cells are compared and labelled. An edit whose
@@ -361,3 +379,4 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Local tolerance calibration (2026-12-02) | Three runs each of reduced-likelihood regression, xray tomography and slime mould showed exact aligned numbers in the first two, changing progress text in xray, and substantive stochastic differences in slime mould. Use `rtol=1e-6` in the reference environment and keep `1e-3` across environments; leave absolute and image thresholds provisional pending broader evidence. See `TOLERANCE_CALIBRATION.md`. |
 | Tracked numeric policy and comprehensive rich outputs (2026-12-02) | Versioned `tolerances.json` holds global values for matching and differing environment fingerprints plus optional exact-path notebook overrides with a measured reason. Validation records effective values and config hash. Reference schema 2 stores all rich-output MIME types and metadata; non-PNG binary images must decode and are compared by digest, while PNGs retain RMS comparison. Existing references must be re-blessed. |
 | Changed results fail by default (2026-12-02) | Broad cross-environment limits account for ordinary platform drift; results beyond them require review. `--advisory` is an explicit exploratory exit-status override for nonstructural changes. Structural changes and absent references still fail. |
+| Scientific coverage pilot (2026-12-02) | Output capture alone cannot establish that a notebook exposes its important result. Start with notebook-local assertions and stable named metrics; keep generated-file content checks and any new declaration format for a measured file-producing example. Do not claim full scientific coverage from a passing generic comparison. |

@@ -44,6 +44,10 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   `cofidev`, then validated successfully. Temporary-copy checks confirmed rich-output capture, invalid JPEG
   rejection, override validation, default cross-environment exit 1, explicit advisory exit 0, and structural
   exit 1 even with advisory. The older schema-1 snapshot is retained in Git history and the reference folder.
+- Scientific coverage remains a separate concern: the 39 checked-in notebooks contain 545 saved output records,
+  but four have none and only one notebook currently has a reference. Output comparison does not inspect every
+  in-memory result or the contents of generated files. The next pilot adds notebook-local assertions and stable
+  named metrics to the deterministic reduced-likelihood example. No second config file is planned for that pilot.
 
 ## Ordered plan (revised 2026-12-02)
 
@@ -59,6 +63,7 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
    ID and broader tolerances otherwise; changed results fail by default in both cases. `--strict` selects tight
    limits in any environment, and `--advisory` explicitly permits nonstructural changed results.
    Prototype on `@smoke`, then expand.
+   Pilot explicit scientific checks in one deterministic notebook before claiming broader result coverage.
 5. **Implement optional local candidates** — `bless --candidate` writes previews under ignored `candidates/`;
    it is not required before ordinary local blessing.
 6. **Implement blessing in any environment (first local slice working)** — require `ok` execution, matching hashes and complete provenance;
