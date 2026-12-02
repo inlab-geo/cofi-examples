@@ -168,15 +168,15 @@ displays or 400-pixel figure reduction; it can also flag harmless progress text 
 Side-effect detection records file paths but does not compare generated file contents. References preserve prior
 behavior and require scientific review before acceptance.
 
-Begin with ordinary Python assertions and stable, named printed metrics in one deterministic notebook. An
-assertion fails notebook execution; named metrics are compared to the blessed reference using the existing numeric
-tolerances. Add checks to further notebooks based on their actual scientific outputs. A later file-producing pilot
-should establish which generated artifacts need content checks. Keep the numeric policy in `tolerances.json`; do
-not add a second configuration format until a concrete pilot needs one. A generic `record(...)` helper remains
-deferred.
+Do not change example notebooks to serve the validator. A pilot that added an assertion and named output cell
+was reverted at the maintainer's request. Future scientific checks must read existing staged outputs or generated
+artifacts outside the notebook. A later file-producing pilot should establish which artifact contents need
+checking. Keep the numeric policy in `tolerances.json`; do not add a second configuration format until a concrete
+pilot needs one. In-memory results that a notebook never exposes cannot be verified by output comparison.
 
-- **Cell matching:** by source hash and position; cell ids are only a hint, because nbformat assigns random ids
-  when reading the 15 notebooks still in nbformat 4.4. Edited code cells are compared and labelled. An edit whose
+- **Cell matching:** currently by position, with source hashes used to label edits; cell ids are only a hint,
+  because nbformat assigns random ids when reading the 15 notebooks still in nbformat 4.4. Edited code cells are
+  compared and labelled. An edit whose
   results still match may pass with the source change reported; changed results require reference review. New or
   removed output in an edited cell also requires reference review.
 - **Opt-out:** Jupyter cell tag `nbtest-skip` (in `metadata.tags`): the cell runs, its outputs are not compared.
@@ -184,11 +184,10 @@ deferred.
 - **Numbers:** text outputs are tokenised into words and numbers and aligned against the reference with a diff
   algorithm, not by position. Numbers inside names are ignored (`np.float64`, `x2`, `v1.0`). "Text changed" is
   reported separately from "value changed".
-- **Automatic exclusions** (machine-dependent): explicit timing output only (`Wall time`, `CPU times`, `%timeit`,
-  `elapsed`, `took … s`, `it/s`, tqdm and sampler progress bars); dates and times; memory addresses, paths, host
-  and user names, process ids; thread/core counts and memory sizes; the watermark cell's version output;
-  stderr (warnings are listed as new/gone, not compared). **Never exclude numbers by unit alone** — seconds are
-  physical results in travel-time and receiver-function examples.
+- **Automatic exclusions (planned, not implemented):** start with recognisable progress and timing formats such
+  as tqdm and `%timeit`, based on measured false positives. Keep other changed output visible until a concrete
+  example justifies a narrow rule. Broad suppression of stdout, stderr or all numbers followed by seconds could
+  hide scientific results, including travel times and receiver functions.
 - **Figures:** a change of image size is reported as a difference in its own right; images are resized to a common
   size and compared with RGB root-mean-square pixel difference (RMS on 0–255). The current implementation uses
   Pillow to decode and resize figures before this comparison.
@@ -379,4 +378,4 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Local tolerance calibration (2026-12-02) | Three runs each of reduced-likelihood regression, xray tomography and slime mould showed exact aligned numbers in the first two, changing progress text in xray, and substantive stochastic differences in slime mould. Use `rtol=1e-6` in the reference environment and keep `1e-3` across environments; leave absolute and image thresholds provisional pending broader evidence. See `TOLERANCE_CALIBRATION.md`. |
 | Tracked numeric policy and comprehensive rich outputs (2026-12-02) | Versioned `tolerances.json` holds global values for matching and differing environment fingerprints plus optional exact-path notebook overrides with a measured reason. Validation records effective values and config hash. Reference schema 2 stores all rich-output MIME types and metadata; non-PNG binary images must decode and are compared by digest, while PNGs retain RMS comparison. Existing references must be re-blessed. |
 | Changed results fail by default (2026-12-02) | Broad cross-environment limits account for ordinary platform drift; results beyond them require review. `--advisory` is an explicit exploratory exit-status override for nonstructural changes. Structural changes and absent references still fail. |
-| Scientific coverage pilot (2026-12-02) | Output capture alone cannot establish that a notebook exposes its important result. Start with notebook-local assertions and stable named metrics; keep generated-file content checks and any new declaration format for a measured file-producing example. Do not claim full scientific coverage from a passing generic comparison. |
+| Scientific coverage pilot (revised 2026-12-02) | Output capture alone cannot establish that a notebook exposes its important result. A notebook-local assertion pilot was tested and then reverted: examples must remain unchanged for validation. Explore read-only checks of existing outputs and generated artifacts before adding any new declaration format. Do not claim full scientific coverage from a passing generic comparison. |

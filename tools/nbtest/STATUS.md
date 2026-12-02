@@ -46,14 +46,13 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   exit 1 even with advisory. The older schema-1 snapshot is retained in Git history and the reference folder.
 - Scientific coverage remains a separate concern: the 39 checked-in notebooks contain 545 saved output records,
   but four have none and only one notebook currently has a reference. Output comparison does not inspect every
-  in-memory result or the contents of generated files. No second config file was needed for the first pilot.
-- The reduced-likelihood pilot is implemented in its final code cell: it requires a successful finite inversion
-  and the expected covariance, and emits model L2 error, covariance error and all four fitted coefficients as
-  named values. A fresh `cofidev` run, re-bless and validation passed; a separate rerun also validated under
-  `rtol=1e-6`, `atol=1e-12`. A temporary-copy perturbation of the first fitted coefficient was detected by
-  comparison. This establishes one scientific checkpoint, not coverage
-  for the other notebooks. The next coverage pilot should inspect a file-producing `vtem_max` notebook and decide
-  which generated artifact contents need checking.
+  in-memory result or the contents of generated files. A notebook-local assertion/metric pilot passed two local
+  runs, but was reverted at the maintainer's request: validation must not alter example notebooks. The next
+  coverage pilot should read an existing file-producing `vtem_max` notebook's artifacts outside the notebook.
+  No second config file was needed for the reverted pilot.
+- Before merge, verify the planned image SHA-256 is present in blessing provenance; current environment capture
+  records the SIF path but does not hash its contents. Editable cofi provenance records the checkout commit and
+  dirty flag, not a digest of dirty source contents. Input data file contents are not individually fingerprinted.
 
 ## Ordered plan (revised 2026-12-02)
 
@@ -69,7 +68,8 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
    ID and broader tolerances otherwise; changed results fail by default in both cases. `--strict` selects tight
    limits in any environment, and `--advisory` explicitly permits nonstructural changed results.
    Prototype on `@smoke`, then expand.
-   Pilot explicit scientific checks in one deterministic notebook before claiming broader result coverage.
+   Pilot read-only scientific checks of existing outputs or generated artifacts before claiming broader result
+   coverage; example notebook sources must remain unchanged for validation.
 5. **Implement optional local candidates** — `bless --candidate` writes previews under ignored `candidates/`;
    it is not required before ordinary local blessing.
 6. **Implement blessing in any environment (first local slice working)** — require `ok` execution, matching hashes and complete provenance;
