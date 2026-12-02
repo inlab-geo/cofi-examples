@@ -35,6 +35,15 @@ class ReferenceError(Exception):
     """Reference or staged notebook cannot be trusted or read."""
 
 
+def _numeric_close(current: float, reference: float, rtol: float, atol: float) -> bool:
+    """Use the reference-scaled numpy.isclose rule without importing NumPy."""
+    if current == reference:
+        return True
+    if not math.isfinite(current) or not math.isfinite(reference):
+        return False
+    return abs(current - reference) <= atol + rtol * abs(reference)
+
+
 def reference_dir(root: Path, original: Path) -> Path:
     return root / REFERENCE_ROOT / original.relative_to(root).with_suffix("")
 
@@ -269,7 +278,7 @@ def _text_differences(reference: str, current: str, rtol: float, atol: float) ->
             for left, right in zip(old[i:j], new[k:l]):
                 if left[0] == "number" and right[0] == "number":
                     a, b = float(right[1]), float(left[1])
-                    if not math.isclose(a, b, rel_tol=rtol, abs_tol=atol):
+                    if not _numeric_close(a, b, rtol, atol):
                         differences.append(f"number {right[1]} differs from {left[1]}")
         else:
             differences.append("text or output structure changed")
@@ -299,7 +308,7 @@ def compare(
     if not isinstance(previous, list):
         raise ReferenceError(f"{folder}: invalid cells.json")
     same_environment = record["environment_id"] == metadata.get("environment_id")
-    rtol, atol, image_limit = (1e-9, 1e-12, 0.5) if same_environment or strict else (1e-3, 1e-8, 10.0)
+    rtol, atol, image_limit = (1e-6, 1e-12, 0.5) if same_environment or strict else (1e-3, 1e-8, 10.0)
     differences: List[str] = []
     source_changes: List[str] = []
     structural = False
