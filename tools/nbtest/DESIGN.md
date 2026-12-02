@@ -317,8 +317,8 @@ command and tag names are still `nbtest`.
 
 ## Scope
 
-In scope: notebooks one folder below `examples/` and `tutorials/` (39 on `main` on 2026-11-25;
-`tutorials/variational_inference` exists only on the `gaussian-vi` branch).
+In scope: notebooks one folder below `examples/` and `tutorials/` (39 on `main` on 2026-11-25; 44 after
+merging `main` on 2026-12-02, which added `variational_inference` and three paper-derived tutorials).
 
 Out of scope: Docker (Apptainer only); building images and the `inlab-apptainer` definitions;
 `cofi-paper` marimo notebooks (own `build.sh`); standalone example `.py` scripts (`tools/validation/` keeps

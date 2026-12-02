@@ -54,6 +54,38 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   records the SIF path but does not hash its contents. Editable cofi provenance records the checkout commit and
   dirty flag, not a digest of dirty source contents. Input data file contents are not individually fingerprinted.
 
+## Review findings before pushing (2026-12-02, reviewer; not yet decisions)
+
+`origin/main` was merged into `nbtest` (`9505a2b`; clean). `main` brought five notebooks (four new tutorials and a
+variational-inference extension), so discovery now finds 44, not 39; the new tutorials have not been run under
+nbtest. The audit below uses stored outputs of the 44 checked-in notebooks and the committed comparator.
+
+1. **Volatile output text fails every run, even in the reference environment.** 26 of 44 notebooks store an
+   object address (`<matplotlib.legend.Legend at 0x7f6c5bef0200>`, 10 notebooks), a progress bar or a home or
+   site-packages path in text output. Checked with `_text_differences`: two different addresses, tqdm rates and
+   home paths each report "nonnumeric text or numeric layout changed". Looser cross-environment numeric limits
+   cannot help. The planned exclusions are therefore needed for the primary "Bob" case, not only a few notebooks.
+2. **stderr is compared as text.** The first design listed stderr as not compared (warnings new/gone). Today a
+   `stderr` stream is compared like stdout and a warning that appears or disappears changes the output count
+   (structural, so `--advisory` cannot waive it). 20 of 44 notebooks store stderr output; package versions change
+   warning text and paths.
+3. **Position uses all cells.** `position` is the index among all cells, so one inserted or removed markdown
+   cell shifts every later code cell and reports a structural "cell position changed" with identical code
+   (reproduced on `linear_regression_reduced_likelihood`: 26 of 26 code cells shift). A prose-only edit would
+   force a re-bless and `--advisory` does not waive it. Compare by code-cell ordinal or source hash.
+4. **Opt-outs conflict with "examples stay unchanged".** `nbtest-skip` is a tag inside the notebook, and the
+   documented fix for non-deterministic notebooks is a seed. Slime mould fails 45/92 numbers at `rtol=1e-6`
+   in one environment. Replace the tag with config keyed by notebook path and cell (code-cell ordinal plus source
+   hash), beside `tolerances.json`; global rules for volatile text; per-notebook entries only for samplers.
+5. **`publish` would write into originals** (copy and metadata stamp). If kept, make it an explicit maintainer
+   action and drop the stamp; the reference already records the environment ID.
+6. **Source hashes.** `reference.json` `source_sha256` is written but never read by `validate`, and the per-cell
+   hash only produces an informational "code source changed" note. Not needed for pass or fail. The run-time
+   `original_sha256` check before `bless` and `publish` is the one that matters (it ties a reference to the file
+   that was executed). Hashes become useful again as a stable cell key for config opt-outs (item 4).
+7. **Housekeeping.** `snapshots/ec7be0d6…` is now unreferenced (schema 1); an untracked `bb400d9b…` snapshot is
+   also unreferenced. Both can be pruned after review. The `Scope` count in `DESIGN.md` is updated.
+
 ## Ordered plan (revised 2026-12-02)
 
 1. **Design policy (revised 2026-12-02)** — anyone may bless locally with complete provenance. GitHub write
