@@ -49,8 +49,9 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   in-memory result or the contents of generated files. No second config file was needed for the first pilot.
 - The reduced-likelihood pilot is implemented in its final code cell: it requires a successful finite inversion
   and the expected covariance, and emits model L2 error, covariance error and all four fitted coefficients as
-  named values. A fresh `cofidev` run, re-bless and validation passed. A temporary-copy perturbation of the
-  first fitted coefficient was detected by comparison. This establishes one scientific checkpoint, not coverage
+  named values. A fresh `cofidev` run, re-bless and validation passed; a separate rerun also validated under
+  `rtol=1e-6`, `atol=1e-12`. A temporary-copy perturbation of the first fitted coefficient was detected by
+  comparison. This establishes one scientific checkpoint, not coverage
   for the other notebooks. The next coverage pilot should inspect a file-producing `vtem_max` notebook and decide
   which generated artifact contents need checking.
 
