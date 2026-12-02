@@ -29,7 +29,7 @@ All commands go through the `./nbtest` wrapper at the repo root. Targets: `all`,
 | Command | Reads | Writes | Notes |
 | --- | --- | --- | --- |
 | `run` | original notebooks | `<name>.nbtest.ipynb` next to each original | Never modifies the original notebook. Refuses to overwrite a staged notebook with unpublished edits unless `--force`. Updates `state.json` and `REPORT.md` after every notebook. |
-| `validate` | staged notebooks, `references/` | annotations in staged notebooks, `diffs/`, `state.json`, `REPORT.md` | `--run` runs first. Same-environment comparison is strict; comparison with another environment is advisory. `--strict` requests strict comparison explicitly and does not require Ceres. |
+| `validate` | staged notebooks, `references/`, `tolerances.json` | `state.json`, `REPORT.md` | `--run` runs first. Matching reference fingerprints select tight limits; another fingerprint selects broader limits. Changed results fail by default; `--advisory` explicitly permits nonstructural differences. `--strict` selects tight limits in either environment. |
 | `bless --candidate` | staged notebooks | ignored `candidates/` | Optional local preview; does not change committed references. |
 | `bless` | staged notebooks | `references/` | Anyone may create reviewable references from a successful local or image run with complete provenance and matching hashes. Records the environment ID and source notebook hash; never commits or pushes. |
 | `publish` | staged notebooks | original notebooks | Both modes. Strips nbtest annotations and tags, stamps mode + environment fingerprint id into notebook metadata, copies over the original. Refuses if the original changed since `run`. Never commits. |
@@ -190,10 +190,10 @@ Everything a notebook produces, by default: numbers in outputs, figures, errors,
 | Notebook raised an error | failed | failed |
 | Required package not installed | cannot happen (same packages) | skipped (missing: …) |
 | Figure or output added or removed | failed (structure changed) | failed (structure changed) |
-| Number or figure beyond tolerance | changed, counts as failure | changed, warning |
-| Changed result in an edited code cell | needs-bless until the reference is updated | candidate change; may be blessed locally |
+| Number or figure beyond tolerance | changed, counts as failure | changed, counts as failure |
+| Changed result in an edited code cell | changed; may be blessed locally | changed; may be blessed locally |
 | Edited code cell, same result | pass; source edit reported | pass; source edit reported |
-| Runtime environment differs from reference | not applicable | comparison is advisory |
+| Runtime environment differs from reference | not applicable | use broader configured tolerances |
 | New warning on stderr | reported | reported |
 | No reference | no-ref; may be blessed locally | no-ref; may be blessed locally |
 | Everything within tolerance | pass | pass |
@@ -204,6 +204,8 @@ Everything a notebook produces, by default: numbers in outputs, figures, errors,
   (`numpyy`), a deleted local helper module, or a submodule of an installed package (e.g. `cofi.xyz`).
 - `validate` reports changed, missing and stale references. `--strict` is an optional tighter check in any
   environment. A PR containing local references may be reviewed and merged without a Ceres run.
+- `--advisory` returns success for nonstructural content differences while retaining a visible `changed` status;
+  the default exit status fails on changed results in either environment.
 - Blessing requires an `ok` staged result, matching original/staged hashes and a complete environment document
   whose ID matches run state and the staged notebook stamp. The blessing command automatically checks the
   latest run for side-effect inspection of each selected staged notebook. If the notebook was in that run and
@@ -303,7 +305,7 @@ In scope: notebooks one folder below `examples/` and `tutorials/` (39 on `main` 
 
 Out of scope: Docker (Apptainer only); building images and the `inlab-apptainer` definitions;
 `cofi-paper` marimo notebooks (own `build.sh`); standalone example `.py` scripts (`tools/validation/` keeps
-testing them); per-notebook tolerances, statistical sampler checks, named `record(...)` values (later, if needed).
+testing them); statistical sampler checks, named `record(...)` values (later, if needed).
 Integration with Ceres or another scheduled validation system is out of scope. This project provides commands
 and committed references with provenance for that system to use after its separate redesign. Locally blessed
 references may be reviewed and merged without waiting for a scheduled run.
@@ -320,8 +322,8 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Compact extracts instead of full notebook copies | Repo size (already ~464 MB packed) and readable diffs. |
 | `environment.json` is the only provenance | Mismatches are almost always caused by updated Python packages; it records exactly that. |
 | Everything compared; `nbtest-skip` cell tag to opt out | Opt-out lives in the notebook, not a config file. |
-| Fixed tolerances per mode, no config (per environment match since 2026-11-26) | Avoid over-engineering until real runs show a need. |
-| `changed` is a warning in local mode, failure in image mode (superseded 2026-11-26: failure in the notebook's reference environment, warning elsewhere) | Differences are expected with other package versions. |
+| Fixed tolerances per mode, no config (superseded 2026-12-02) | Repeated runs established a need for reviewable per-notebook numeric exceptions while retaining global defaults. |
+| `changed` is a warning in local mode, failure in image mode (superseded 2026-12-02: failure in both environments by default) | Different package versions receive broader numeric and image limits; differences beyond them remain visible failures. Explicit `--advisory` is available for exploratory comparison. |
 | Figure/output added or removed always fails | Usually a silently broken plot cell. |
 | Staged copy next to the original, annotated in place | Users review and fix directly in the staged notebook; relative paths keep working. |
 | `publish` in both modes, stamped | Does not block anyone; makes the origin of published outputs visible. |
@@ -357,3 +359,5 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Atomic reference snapshot (2026-12-02) | Build immutable cells, figures and environment provenance first; atomically switch a verified manifest only after the complete snapshot exists. An interrupted re-bless cannot mix files from two runs. |
 | Dirty cofi provenance warning (2026-12-02) | Allow local blessing from editable sources, but make a dirty cofi checkout visible to reviewers in reference metadata and the report. |
 | Local tolerance calibration (2026-12-02) | Three runs each of reduced-likelihood regression, xray tomography and slime mould showed exact aligned numbers in the first two, changing progress text in xray, and substantive stochastic differences in slime mould. Use `rtol=1e-6` in the reference environment and keep `1e-3` across environments; leave absolute and image thresholds provisional pending broader evidence. See `TOLERANCE_CALIBRATION.md`. |
+| Tracked numeric policy and comprehensive rich outputs (2026-12-02) | Versioned `tolerances.json` holds global values for matching and differing environment fingerprints plus optional exact-path notebook overrides with a measured reason. Validation records effective values and config hash. Reference schema 2 stores all rich-output MIME types and metadata; non-PNG binary images must decode and are compared by digest, while PNGs retain RMS comparison. Existing references must be re-blessed. |
+| Changed results fail by default (2026-12-02) | Broad cross-environment limits account for ordinary platform drift; results beyond them require review. `--advisory` is an explicit exploratory exit-status override for nonstructural changes. Structural changes and absent references still fail. |

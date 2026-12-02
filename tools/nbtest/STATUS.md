@@ -19,7 +19,7 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   `examples/linear_regression/linear_regression_reduced_likelihood.ipynb` in `cofidev`: two executions succeeded,
   a blessed reference was written, and the second execution validated against it. Temporary-copy acceptance
   detected a changed number and corrupt image, confirmed unavailable/unknown side-effect warnings, and verified
-  cross-environment advisory values, structural failures and source-edit notes. Blessing now writes a complete
+  cross-environment values, structural failures and source-edit notes. Blessing now writes a complete
   immutable snapshot and atomically switches `reference.json`; a simulated interruption kept the prior reference
   valid, a completed switch validated, and snapshot corruption was rejected. The reference review found an
   editable cofi source marked dirty by an unrelated untracked Markdown file, so blessing now records a prominent
@@ -36,6 +36,14 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   tqdm progress outputs. Slime mould had 45/92 numeric failures at `rtol=1e-6`, 30/92 at `rtol=1e-3`, image
   RMS up to 20.57 and output-structure changes. See `TOLERANCE_CALIBRATION.md`; raw copies and analysis are
   ignored under `state/tolerance_calibration_20261202/`.
+- The comparison slice now has a tracked, versioned numeric policy: matching reference fingerprints use
+  `rtol=1e-6`, `atol=1e-12`; different fingerprints use `rtol=1e-3`, `atol=1e-8`. Exact notebook paths may
+  override either case with a documented measurement. Validation reports the chosen values and policy hash.
+  Rich-output MIME bundles and output metadata are included in schema-2 references, and non-PNG binary images
+  must decode before a reference is accepted. The reduced-likelihood notebook was rerun and re-blessed in
+  `cofidev`, then validated successfully. Temporary-copy checks confirmed rich-output capture, invalid JPEG
+  rejection, override validation, default cross-environment exit 1, explicit advisory exit 0, and structural
+  exit 1 even with advisory. The older schema-1 snapshot is retained in Git history and the reference folder.
 
 ## Ordered plan (revised 2026-12-02)
 
@@ -47,8 +55,9 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
    complete environment document and source notebook hash. There is no approved-environment allowlist.
    Review notebook, results and provenance before merging references.
 4. **Implement comparison (first local slice working)** — compare numbers, figures and output structure, including edited cells. Report
-   changed or absent references for local blessing and review. Use strict tolerances for a matching environment
-   ID and advisory cross-environment comparison otherwise; `--strict` remains available in any environment.
+   changed or absent references for local blessing and review. Use tight tolerances for a matching environment
+   ID and broader tolerances otherwise; changed results fail by default in both cases. `--strict` selects tight
+   limits in any environment, and `--advisory` explicitly permits nonstructural changed results.
    Prototype on `@smoke`, then expand.
 5. **Implement optional local candidates** — `bless --candidate` writes previews under ignored `candidates/`;
    it is not required before ordinary local blessing.
