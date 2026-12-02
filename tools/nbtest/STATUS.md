@@ -13,6 +13,12 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
+- The first local `bless`/`validate` slice works on
+  `examples/linear_regression/linear_regression_reduced_likelihood.ipynb` in `cofidev`: two executions succeeded,
+  a blessed reference was written, and the second execution validated against it. Temporary-copy acceptance
+  detected a changed number and corrupt image, confirmed unavailable/unknown side-effect warnings, and verified
+  cross-environment advisory values, structural failures and source-edit notes. Code and reference files remain
+  uncommitted for review.
 
 ## Ordered plan (revised 2026-12-02)
 
@@ -23,13 +29,13 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
 3. **Define reference provenance and review (done 2026-12-02)** — record the blessing environment ID,
    complete environment document and source notebook hash. There is no approved-environment allowlist.
    Review notebook, results and provenance before merging references.
-4. **Implement comparison** — compare numbers, figures and output structure, including edited cells. Report
+4. **Implement comparison (first local slice working)** — compare numbers, figures and output structure, including edited cells. Report
    changed or absent references for local blessing and review. Use strict tolerances for a matching environment
    ID and advisory cross-environment comparison otherwise; `--strict` remains available in any environment.
    Prototype on `@smoke`, then expand.
 5. **Implement optional local candidates** — `bless --candidate` writes previews under ignored `candidates/`;
    it is not required before ordinary local blessing.
-6. **Implement blessing in any environment** — require `ok` execution, matching hashes and complete provenance;
+6. **Implement blessing in any environment (first local slice working)** — require `ok` execution, matching hashes and complete provenance;
    record the environment ID and notebook source hash. Automatically warn in terminal output, `REPORT.md` and
    committed per-notebook reference metadata when side-effect inspection failed or is unknown for an older
    staged run. Write reviewable reference files; the command itself never commits or pushes.
@@ -42,9 +48,10 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
     notebook workflow; update `tools/README.md` and the external image integration documentation. Keep
     `tools/validation/`.
 
-**Current boundary:** steps 1–3 are specified, and Slice 2B is implemented. Step 4, comparison, is next.
-No environment allowlist, candidate command, comparison or blessing exists yet. Existing scheduled validation
-does not yet compare nbtest references; any future integration will be designed in the validation system.
+**Current boundary:** steps 1–3 are specified, Slice 2B is implemented, and a first `bless`/`validate` cycle
+works for one local notebook. Comparison still needs the planned automatic exclusions, output annotations,
+broader acceptance and tolerance calibration. Optional candidates and `publish` do not exist yet. Existing
+scheduled validation does not compare nbtest references; any integration belongs to the validation system.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 

@@ -3,8 +3,8 @@
 nbtest is a local, terminal-driven tool that runs the cofi-examples notebooks and checks whether they still
 reproduce their reference numbers and figures. It replaces `tools/run_notebooks/`.
 
-Status: design agreed 2026-11-25; slices 1, 2A and 2B are implemented. Local comparison, blessing and
-publishing with complete provenance are the next development steps.
+Status: design agreed 2026-11-25; slices 1, 2A and 2B are implemented. A first local reference and comparison
+slice is working on one notebook; broader comparison, candidate previews and publishing remain.
 See `STATUS.md` for progress and open items.
 A shared copy of this design (with a data-flow diagram) is at
 https://claude.ai/artifact/MPVJxUG6bSMCocTL1Yy6CN — this file is the source of truth if they differ.
@@ -89,10 +89,8 @@ Committed in `tools/nbtest/references/`, mirroring repo paths, one folder per no
 references/
 ├── environments/<id>.json                   # each environment some notebook was blessed in
 └── examples/fmm_tomography/fmm_tomography/
-    ├── reference.json                       # source hash, environment ID, inspection status/warning
-    ├── values.json                          # numbers per cell
-    ├── cells.json                           # per code cell: id, position, source hash, first line,
-    │                                        #   nearest markdown heading above, output types, errors, warnings
+    ├── reference.json                       # source hash, environment ID, side effects/inspection warning
+    ├── cells.json                           # source hashes, output order, text and image metadata per code cell
     └── fig_<cell>_<n>.png                   # figures, downscaled (about 400 px wide; open question)
 ```
 
@@ -104,6 +102,12 @@ references/
   an older run, so the latest run cannot establish what was checked. The latter two include this review warning:
   "Side-effect inspection was not confirmed for this notebook; generated or changed files may be missing from
   the report. Review files created by the notebook before accepting this reference."
+- When inspection is available for the staged run, `reference.json` also carries the detected side-effect paths,
+  change kinds and Git-tracked flags. Blessing prints a warning for tracked changes.
+- The first local implementation stores output text in `cells.json` and decodable figures as 400-pixel PNGs.
+  It uses a shared extractor for blessing and comparison. Text comparison aligns numeric tokens by surrounding
+  text before applying the documented tolerances; later work will add the planned machine-dependent exclusions,
+  richer annotations and broader notebook coverage.
 - Anyone may generate these files locally. Only a GitHub user with write access may publish them directly to
   the upstream repository; fork contributors may submit them for review. Reference changes become official when
   a write-access maintainer merges them. Review covers the notebook, results and environment provenance.
@@ -340,3 +344,4 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Image isolation redirects `PYTHONUSERBASE` instead of disabling the user site (2026-12-01) | Fedora 42 only exposes `/usr/local` packages when user-site support is enabled. The existing Ceres SIF passed all seven smoke notebooks with a redirected empty user base and the image's Python. |
 | Local blessing and publication policy (2026-12-02) | `bless` writes references from any successful environment with complete provenance; `--candidate` remains an optional preview. Only a GitHub user with write access may publish directly to upstream; fork contributors may submit reference PRs for maintainer review. No approved-environment allowlist or mandatory premerge Ceres run is used. |
 | Side-effect warning and validation boundary (2026-12-02) | `bless` proceeds when Git side-effect inspection failed or its status is unknown for an older staged run, but warns automatically in the terminal, report and per-notebook reference metadata. Scheduled Ceres integration belongs to the separate validation-system redesign. |
+| First local reference slice (2026-12-02) | Use one shared output extractor for `bless` and `validate`, a versioned reference, text values and loadable PNG figures. Verify one passing notebook and deliberate numeric, image and side-effect warning cases before extending to all examples. |

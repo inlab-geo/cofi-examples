@@ -2,8 +2,8 @@
 
 `nbtest` is the developing notebook runner and validation tool for this repository. It runs notebooks into
 disposable staged copies, protects those copies from accidental replacement, and records the latest run and its
-environment. Local and Apptainer image modes are available. Numerical and figure validation, reference
-blessing and publishing are later slices and are not available yet.
+environment. Local and Apptainer image modes are available. A first local numerical and figure comparison
+and reference blessing slice is available; candidate previews and publishing remain future work.
 
 The design and development record live in [`DESIGN.md`](DESIGN.md) and [`STATUS.md`](STATUS.md).
 
@@ -20,8 +20,8 @@ The design and development record live in [`DESIGN.md`](DESIGN.md) and [`STATUS.
 
 Local mode is the default. `mode image` without a path reuses the saved image or prompts once in a terminal;
 in noninteractive use it fails clearly if no image is saved. The choice is stored in ignored
-`tools/nbtest/.local.json`. `env --diff` reports that no reference environments exist until references are
-blessed in a later slice.
+`tools/nbtest/.local.json`. `env --diff` reports that no reference environments exist until at least one
+notebook has been blessed.
 
 Image mode requires Apptainer. The launcher uses the host Python standard library only to read mode settings;
 execution and environment collection use the image's `python3`. It runs with `--cleanenv` and private empty
@@ -80,6 +80,28 @@ not reported as notebook side effects. Side-effect detection is best effort: a z
 worktree whose main repository is unavailable, still runs notebooks and reports that side-effect information is
 unavailable.
 
+## First local reference cycle
+
+In an environment that runs the selected notebook (verified with `cofidev` for the reduced-likelihood example):
+
+```console
+./nbtest run examples/linear_regression/linear_regression_reduced_likelihood.ipynb
+./nbtest bless examples/linear_regression/linear_regression_reduced_likelihood.ipynb
+./nbtest validate --run examples/linear_regression/linear_regression_reduced_likelihood.ipynb
+```
+
+`bless` writes reviewable files under `tools/nbtest/references/` and never commits them. It requires an intact
+successful staged copy, the unchanged original, matching hashes and the recorded environment document. The
+per-notebook `reference.json` records provenance and whether Git side-effect inspection was available. Missing
+inspection produces a warning in the terminal, report and reference metadata, but does not block blessing.
+`validate` checks output structure, numeric text and whether figures load before comparing image pixels; it
+writes its findings to the terminal and `REPORT.md`. A same-environment difference exits 1; a different
+environment uses advisory tolerances unless `--strict` is given. Missing references and structural changes fail.
+
+This is an initial slice: machine-dependent text exclusions, annotated staged notebooks, optional candidates,
+full smoke coverage and `publish` have not been implemented yet. The scheduled Ceres validation system does not
+use these references yet.
+
 ## Protecting staged work
 
 Before starting a kernel, `run` checks every selected staged notebook against its saved SHA-256. It checks the
@@ -107,10 +129,10 @@ not own. A future incompatible schema change must include a migration; deleting 
 
 | Code | Meaning |
 | ---: | --- |
-| `0` | The command completed with no failed or timed-out notebooks. Skipped optional packages are not failures. |
-| `1` | At least one notebook failed or timed out. |
+| `0` | Run succeeded, blessing completed, or validation found no failing differences. |
+| `1` | A notebook failed or timed out, or validation found a failing difference. |
 | `2` | Usage, target, state, dependency or unexpected setup error. |
 | `130` | Interrupted with Ctrl-C. |
 
-The exit code describes execution only. Comparing staged results with numerical and figure references begins in
-the validation slice described in `DESIGN.md`.
+Cross-environment numerical and image differences are advisory by default; missing references and structural
+changes still return 1. `validate --strict` treats cross-environment differences as failures.
