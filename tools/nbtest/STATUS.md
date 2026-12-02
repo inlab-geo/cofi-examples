@@ -86,6 +86,47 @@ nbtest. The audit below uses stored outputs of the 44 checked-in notebooks and t
 7. **Housekeeping.** `snapshots/ec7be0d6…` is now unreferenced (schema 1); an untracked `bb400d9b…` snapshot is
    also unreferenced. Both can be pruned after review. The `Scope` count in `DESIGN.md` is updated.
 
+### Remediation plan (direction agreed 2026-12-02; no code until the maintainer says build)
+
+Decision: opt-outs, exclusions and numeric exceptions live in tracked config, never in notebooks (no tags,
+assertions, seeds or stamps). Rules apply when comparing, not when blessing (references keep the raw text), so
+adding a rule needs no re-bless. Verified addition to item 1 above: xarray/ArviZ HTML outputs carry random UUID
+ids (`section-d426bae9-…`) in 8 outputs across 6 notebooks, and schema-2 compares `text/html` by equality, so
+they differ on every run.
+
+1. **Comparison hygiene (no schema change).** Normalise both sides before tokenising: `at 0x…>` addresses;
+   tqdm/progress lines (keep percent and n/total, mask the elapsed and rate bracket); absolute home, temp and
+   site-packages path tokens; UUIDs. Never exclude by unit. Compare `text/html` and `text/markdown` with the
+   tolerant text comparison after UUID masking. Leave `stderr` out of value and output-count comparison and
+   list new, gone and changed warnings in the report as notes (the original design). Align code cells by source
+   hash (`SequenceMatcher`; edited cells pair by position within a gap), report added or removed code cells as
+   structural, and drop the all-cell `position` check so markdown-only edits pass. Print the rule-set hash
+   beside the tolerance hash. Check: two addresses, tqdm rates and home paths compare equal; a markdown cell
+   inserted in a temporary copy passes; a deleted code cell and a changed number still fail.
+2. **Config opt-outs.** Extend `tolerances.json` notebook entries with `cells`: `{code_cell, source_sha256,
+   compare: "skip" | {rtol, atol}}`, reason required. A rule whose hash no longer matches is reported as stale
+   instead of silently applying. Use for genuine samplers only (slime mould first). Remove `nbtest-skip` from
+   `extract()`. Check: the entry makes a sampler pass against itself; deleting it fails; editing the cell makes
+   it stale.
+3. **Provenance (maintainer-requested merge gate).**
+   - Image: hash the SIF at `run` time in the host helper, cached in `.local.json` by path, size and mtime;
+     pass `NBTEST_IMAGE_SHA256`; record `container.sif_sha256`; keep it out of the environment ID (package
+     content is already in the ID); `bless` refuses if the hash differs from the run's. This tightens the
+     earlier "hash at bless time only" so the file cannot change between run and bless (about 5 GB; hashed
+     once per image change).
+   - Dirty cofi: scope `git status` and `git diff` to the imported package directory, record `dirty_files`
+     (capped) and a `dirty_digest` (`git diff HEAD --binary` plus untracked file digests); the digest joins the
+     ID only when dirty. An unrelated untracked file (the Markdown file that currently marks the reference
+     dirty) no longer counts. Dirty references are labelled development references; official ones come from a
+     clean cofi at a pushed commit (review rule).
+   - Inputs: persist from the existing pre-run `snapshot_folder` an `inputs_sha256` (sorted path and digest of
+     the notebook's folder, excluding notebooks) and file count in `reference.json`; `validate` says "input
+     files changed since bless" when results differ. It does not cover runtime downloads or files outside the
+     folder.
+4. **Annotations and `diffs/`** in staged copies only (the design's validate output), then dashboard export.
+5. **Bless the corpus** after 1–3, with a repeat-run stability report to suggest step 2 entries.
+6. **`publish` stays deferred**; if built, an explicit maintainer action with no metadata stamp.
+
 ## Ordered plan (revised 2026-12-02)
 
 1. **Design policy (revised 2026-12-02)** — anyone may bless locally with complete provenance. GitHub write

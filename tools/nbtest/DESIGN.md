@@ -179,8 +179,8 @@ pilot needs one. In-memory results that a notebook never exposes cannot be verif
   compared and labelled. An edit whose
   results still match may pass with the source change reported; changed results require reference review. New or
   removed output in an edited cell also requires reference review.
-- **Opt-out:** Jupyter cell tag `nbtest-skip` (in `metadata.tags`): the cell runs, its outputs are not compared.
-  The report counts skipped cells.
+- **Opt-out (superseded 2026-12-02):** the `nbtest-skip` cell tag edits the notebook, which is not allowed.
+  Opt-outs live in tracked config keyed by notebook path, code-cell ordinal and source hash (see `STATUS.md`).
 - **Numbers:** text outputs are tokenised into words and numbers and aligned against the reference with a diff
   algorithm, not by position. Numbers inside names are ignored (`np.float64`, `x2`, `v1.0`). "Text changed" is
   reported separately from "value changed".
@@ -338,13 +338,13 @@ references may be reviewed and merged without waiting for a scheduled run.
 | References committed in git, separate from the notebooks | Bob must be able to validate after cloning; notebooks are actively edited, so they cannot be the reference. |
 | Compact extracts instead of full notebook copies | Repo size (already ~464 MB packed) and readable diffs. |
 | `environment.json` is the only provenance | Mismatches are almost always caused by updated Python packages; it records exactly that. |
-| Everything compared; `nbtest-skip` cell tag to opt out | Opt-out lives in the notebook, not a config file. |
+| Everything compared; `nbtest-skip` cell tag to opt out (superseded 2026-12-02: opt-outs live in tracked config) | Notebooks must not be edited to serve the validator. |
 | Fixed tolerances per mode, no config (superseded 2026-12-02) | Repeated runs established a need for reviewable per-notebook numeric exceptions while retaining global defaults. |
 | `changed` is a warning in local mode, failure in image mode (superseded 2026-12-02: failure in both environments by default) | Different package versions receive broader numeric and image limits; differences beyond them remain visible failures. Explicit `--advisory` is available for exploratory comparison. |
 | Figure/output added or removed always fails | Usually a silently broken plot cell. |
 | Staged copy next to the original, annotated in place | Users review and fix directly in the staged notebook; relative paths keep working. |
 | `publish` in both modes, stamped | Does not block anyone; makes the origin of published outputs visible. |
-| No special sampler handling | A second run in the same image exposes non-determinism; fix with seeds. |
+| No special sampler handling (revised 2026-12-02: seeds are not an option; genuine samplers get reviewed config entries) | A second run in the same environment exposes non-determinism. |
 | Internal package `cofi_nbtest` | `nbtest` is taken on PyPI. |
 | Review fixes 3–10 adopted (2026-11-25) | Tokenised number alignment, explicit timing exclusions only, source-hash cell matching, compare edited cells, publish guard, sequential per folder, nbclient + clear deps, figure-size handling. |
 | `dependencies.txt`: listed first then alphabetical, sequential per folder; prerequisites auto-run for single-notebook targets; run in place and report created/modified files; add `caber_preprocessing.ipynb` to vtem_max's list (2026-11-25) | vtem_max notebooks pass files to each other; a fresh clone lacks generated files; in-place matches editing the staged copy; `caber_inversion` only worked because its input is committed. |
@@ -379,3 +379,4 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Tracked numeric policy and comprehensive rich outputs (2026-12-02) | Versioned `tolerances.json` holds global values for matching and differing environment fingerprints plus optional exact-path notebook overrides with a measured reason. Validation records effective values and config hash. Reference schema 2 stores all rich-output MIME types and metadata; non-PNG binary images must decode and are compared by digest, while PNGs retain RMS comparison. Existing references must be re-blessed. |
 | Changed results fail by default (2026-12-02) | Broad cross-environment limits account for ordinary platform drift; results beyond them require review. `--advisory` is an explicit exploratory exit-status override for nonstructural changes. Structural changes and absent references still fail. |
 | Scientific coverage pilot (revised 2026-12-02) | Output capture alone cannot establish that a notebook exposes its important result. A notebook-local assertion pilot was tested and then reverted: examples must remain unchanged for validation. Explore read-only checks of existing outputs and generated artifacts before adding any new declaration format. Do not claim full scientific coverage from a passing generic comparison. |
+| Opt-outs and exclusions in tracked config (2026-12-02) | Example notebooks stay unchanged. Global normalisation of addresses, progress, paths and UUIDs, stderr as notes, hash-aligned code cells, per-cell entries only for samplers, and SIF, dirty-source and input provenance before merge. Details and checks in `STATUS.md`. |
