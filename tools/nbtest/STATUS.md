@@ -72,6 +72,7 @@ scheduled validation does not compare nbtest references; any integration belongs
 The same-environment relative tolerance is now `1e-6`; cross-environment remains `1e-3`. The existing absolute
 tolerances (`1e-12` and `1e-8`) remain provisional: the sampled near-zero values did not drift, and these runs
 did not cross OS or CPU types. Progress-output handling and stochastic examples remain comparison work.
+The calibration report is committed as `6037bc0` and the comparator change as `764c2c6`; neither has been pushed.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
