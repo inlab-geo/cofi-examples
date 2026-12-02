@@ -1,10 +1,10 @@
 # nbtest status
 
-Last updated: 2026-12-01. Update this file whenever work is done or a decision is made.
+Last updated: 2026-12-02. Update this file whenever work is done or a decision is made.
 
 ## Current state
 
-- Design updated for approved official references and Ceres validation (`DESIGN.md`). **Slice 1 (`run`, local mode)
+- Design updated for local blessing, reference review and scheduled Ceres comparison (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
   `e202d01`; public mode and environment commands as `9b001f3`. These commits are pushed to `origin/nbtest`.
   Slice 2B passed Ceres acceptance through the public wrapper in both the existing and rebuilt Fedora SIFs:
@@ -13,39 +13,42 @@ Last updated: 2026-12-01. Update this file whenever work is done or a decision i
   separate git worktree on another branch and must not be switched.
 - Nothing existing has been deleted or changed; old tools stay until the final cleanup step.
 
-## Ordered plan (revised 2026-12-01)
+## Ordered plan (revised 2026-12-02)
 
-1. **Design policy (done 2026-12-01)** — specify approved environments for official references, local
-   candidate extracts, `needs-bless` for changed results in edited cells, and the Ceres merge gate.
+1. **Design policy (revised 2026-12-02)** — anyone may bless locally with complete provenance. GitHub write
+   access governs direct upstream publication; a scheduled Ceres run compares published results afterward.
 2. **Finish Slice 2B (done 2026-12-01)** — public `mode`/`env` and the image wrapper use the image's Python
    and a redirected private user base; Ceres acceptance passed in both SIFs.
-3. **Define approved environments** — add reviewed `references/policy.json` with approved environment IDs;
-   record reference environment and source notebook hash. Approval is separate from mode or locally supplied
-   provenance. Define the review path for a new image or alternate reproducible environment.
-4. **Implement comparison** — compare numbers, figures and output structure, including edited cells. Changed
-   results in edited cells and absent references are `needs-bless` for the required Ceres check. Edited cells
-   whose results match can pass with their source changes reported. `validate --strict` also requires an approved
-   current environment and an explicit blessing when the reference environment ID differs. Prototype on `@smoke`,
-   then expand.
-5. **Implement local candidates** — `bless --candidate` writes proposed extracts under ignored `candidates/`;
-   ordinary local runs and comparisons remain available without changing official references.
-6. **Implement official blessing** — require `ok` execution, complete matching hashes and provenance, approved
-   environment ID and available side-effect inspection. Write committed-reference files for review; the command
-   itself does not commit or push.
-7. **Add Ceres validation** — execute changed notebooks and prerequisites at the exact PR revision in an approved
-   environment; compare strictly and block `needs-bless` and failures. This job never updates references.
-8. **Add manual Ceres blessing** — after maintainer approval, regenerate selected references at an exact revision
-   and prepare a reviewed reference commit. Decide the transport into same-repository and forked PR branches
-   before implementing this workflow; never push directly to `main`.
-9. **Set merge requirements and acceptance cases** — require the Ceres check and review of reference changes.
-   Exercise unapproved local candidates, edited cells with matching and changed results, missing references,
-   successful official blessing and altered submitted provenance. Then implement `publish` and report details.
+3. **Define reference provenance and review (done 2026-12-02)** — record the blessing environment ID,
+   complete environment document and source notebook hash. There is no approved-environment allowlist.
+   Review notebook, results and provenance before merging references.
+4. **Implement comparison** — compare numbers, figures and output structure, including edited cells. Report
+   changed or absent references for local blessing and review. Use strict tolerances for a matching environment
+   ID and advisory cross-environment comparison otherwise; `--strict` remains available in any environment.
+   Prototype on `@smoke`, then expand.
+5. **Implement optional local candidates** — `bless --candidate` writes previews under ignored `candidates/`;
+   it is not required before ordinary local blessing.
+6. **Implement blessing in any environment** — require `ok` execution, matching hashes and complete provenance;
+   record the environment ID and notebook source hash. Persist a prominent review warning if side-effect
+   inspection was unavailable.
+   Write reviewable reference files; the command itself never commits or pushes.
+7. **Integrate scheduled Ceres comparison** — use the existing validation schedule to rerun published notebooks
+   and compare with references. Report differences without replacing references automatically; this is not a
+   premerge gate.
+8. **Add optional manual Ceres re-blessing** — when a scheduled difference warrants a new reference, regenerate
+   selected results at an exact revision and prepare reviewable changes; never push directly to `main`.
+9. **Set publication review and acceptance cases** — only GitHub users with write access publish directly to
+   upstream; fork contributors may submit reference PRs for maintainer review. Exercise local blessing, changed
+   cells, missing references, incomplete provenance, unavailable side effects and cross-environment Ceres reports.
+   Then implement `publish` and report details.
 10. **Cleanup only after explicit approval** — remove `tools/run_notebooks/`, `tools/post_update.sh` and the old
     notebook workflow; update `tools/README.md` and the external image integration documentation. Keep
     `tools/validation/`.
 
-**Current boundary:** steps 1 and 2 are complete. Step 3, the reviewed approved-environment policy, is next.
-No policy file, candidate command, comparison, blessing or Ceres workflow exists yet.
+**Current boundary:** steps 1–3 are specified, and Slice 2B is implemented. Step 4, comparison, is next.
+No environment allowlist, candidate command, comparison, blessing or nbtest Ceres integration exists yet.
+The existing scheduled validation does not yet compare nbtest's committed references; step 7 must add that
+comparison before a weekly run can confirm locally blessed results.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
@@ -133,8 +136,8 @@ optional extensions to its acceptance matrix; they do not block Slice 2B.
 
 ## Slice 2B: mode and environment provenance (STARTED 2026-11-26)
 
-The 2B.1 provenance code is committed and pushed as `e202d01`. The revised reference approval policy remains
-future work: recording an environment ID in 2B does not approve it for official blessing.
+The 2B.1 provenance code is committed and pushed as `e202d01`. An environment ID records origin but is not
+an approval token. Blessing is allowed in any environment with complete provenance; publication requires review.
 
 **Required Fedora/image preflight — first gate**
 
@@ -144,9 +147,9 @@ future work: recording an environment ID in 2B does not approve it for official 
 3. From inside the image, run `git -C <worktree> rev-parse --git-dir`, `--git-common-dir` and `ls-files`. Verify
    both resolved Git directories are visible. A worktree's `.git` is a pointer into the main checkout, and binding
    only the worktree can otherwise make tracked side-effect warnings silently unavailable.
-4. If either Git check fails, stop before implementing image execution. Decide the minimum bind set and make
-   image-mode startup fail clearly or make `bless` refuse a run whose side effects were unavailable; do not accept
-   silent loss of the vtem_max tracked `.npy` warning.
+4. If either Git check fails, stop before implementing image execution and decide the minimum bind set. A run
+   may proceed without side-effect inspection, but `bless` must put a prominent warning in the report and
+   committed reference metadata; do not silently lose the vtem_max tracked `.npy` warning.
 5. After mode provenance is implemented, rerun `./nbtest run @smoke` on Fedora in the reference image and retain
    the raw outcomes, side-effect availability, hashes and Git before/after status.
 
@@ -156,10 +159,10 @@ future work: recording an environment ID in 2B does not approve it for official 
 - The notebook record gains `mode` and `environment_id` only when `staged_written` is true, alongside the paired
   original/staged hashes. A failed, interrupted or conflicted no-write attempt must preserve all four provenance
   values from the older staged copy.
-- Future `bless --candidate` accepts staged copies from any environment. Official `bless` requires complete
-  provenance (original/staged hashes, mode, environment ID) and an approved environment ID; provenance-free or
-  unapproved staged copies are refused. Each blessed notebook records its approved environment ID and source
-  notebook hash (2026-12-01 policy; supersedes unrestricted blessing from 2026-11-26).
+- Future `bless --candidate` is an optional local preview. `bless` accepts staged copies from any environment
+  when execution succeeded and provenance is complete (original/staged hashes, mode, environment ID and the
+  environment document). Each blessed notebook records its environment ID and source notebook hash. If
+  side-effect inspection was unavailable, blessing succeeds with a prominent review warning.
 
 **Ceres image preflight (2026-11-26):** Host Rocky Linux 8.10, Apptainer 1.5.4; image
 `/home/kitc/inlab-apptainer/inlab.sif` contains Fedora 42 x86_64, Git 2.54.0 and Python 3.13.13.
@@ -193,8 +196,8 @@ Both runs exited 0 with clean Git status. The separate pyfm2d loader branch rema
 **In scope**
 
 - One runtime context per command: mode (`local` by default, `image` only when explicitly supplied), optional
-  image path, complete environment document and stable short environment ID. Mode is descriptive and does not
-  grant blessing authority; the later reference policy checks approved environment IDs.
+  image path, complete environment document and stable short environment ID. Mode and environment ID describe
+  provenance; neither is an approval gate for local blessing.
 - Atomically write the latest document to `tools/nbtest/state/environment.json`. It records Python, OS/kernel/
   architecture, installed distributions, cofi and cofi-examples Git provenance where available, threading/BLAS
   details and matplotlib/FreeType details. The environment ID follows `DESIGN.md` ("Environment fingerprint"):
@@ -281,7 +284,7 @@ All five corrections below are present in the committed 2B.1 code and covered by
 - On Ceres, `./nbtest mode image`, `env` and `run @smoke` succeeded with both SIFs. Each run completed 7/7
   notebooks with exit 0. The latest-run environment ID matched `environment.json`; all seven staged hashes,
   mode stamps and environment stamps matched state. Side-effect inspection was available, reported no changes,
-  and the worktree remained clean. The new image ID differs from the old one; neither is approved for official
+  and the worktree remained clean. The new image ID differs from the old one; neither has been used to bless
   references yet.
 
 ## Slice 1: `run` creates staged notebooks (DONE 2026-11-25, commit `b063399`)

@@ -3,18 +3,19 @@
 nbtest is a local, terminal-driven tool that runs the cofi-examples notebooks and checks whether they still
 reproduce their reference numbers and figures. It replaces `tools/run_notebooks/`.
 
-Status: design agreed 2026-11-25; slices 1, 2A and 2B are implemented. The approved-environment policy is next.
+Status: design agreed 2026-11-25; slices 1, 2A and 2B are implemented. Local blessing with complete provenance
+and scheduled Ceres comparison are the next development steps.
 See `STATUS.md` for progress and open items.
 A shared copy of this design (with a data-flow diagram) is at
 https://claude.ai/artifact/MPVJxUG6bSMCocTL1Yy6CN — this file is the source of truth if they differ.
 
 ## Use cases
 
-- **Maintainers** validate proposed notebook changes on Ceres in an approved environment and explicitly accept
-  changed references when the scientific result is intended. The approved environment is usually an Apptainer
-  image; another reproducible environment may be approved when the image cannot produce the intended result.
-- **Contributors** may run and compare notebooks locally and save candidate results. A local environment ID records
-  provenance but does not by itself make its results authoritative.
+- **Maintainers** review notebook and reference changes, including the recorded environment, before publishing
+  them to cofi-examples. A scheduled Ceres run later compares the published results and can prompt a reviewed
+  replacement from its Fedora image.
+- **Contributors** run, compare and bless notebooks in their own environments. Local blessing creates reviewable
+  reference files with complete provenance; it does not require Ceres or a preapproved environment.
 - **An external user ("Bob")** has installed cofi locally, clones cofi-examples and wants one command that runs
   every notebook and tells him whether he gets the reference results. He has no Apptainer image and different
   package versions.
@@ -29,9 +30,9 @@ All commands go through the `./nbtest` wrapper at the repo root. Targets: `all`,
 | Command | Reads | Writes | Notes |
 | --- | --- | --- | --- |
 | `run` | original notebooks | `<name>.nbtest.ipynb` next to each original | Never modifies the original notebook. Refuses to overwrite a staged notebook with unpublished edits unless `--force`. Updates `state.json` and `REPORT.md` after every notebook. |
-| `validate` | staged notebooks, `references/` | annotations in staged notebooks, `diffs/`, `state.json`, `REPORT.md` | `--run` runs first. `--strict` is the Ceres merge check: it requires an approved environment and blocks changed results in edited cells, absent references and reference-environment mismatches. |
-| `bless --candidate` | staged notebooks | ignored `candidates/` | Saves proposed extracts from any environment for local review; does not change official references. |
-| `bless` | staged notebooks | `references/` | Requires a successful run with complete provenance in an approved environment; records that environment ID and the source notebook hash. Never commits. A Ceres run verifies official reference changes before merge. |
+| `validate` | staged notebooks, `references/` | annotations in staged notebooks, `diffs/`, `state.json`, `REPORT.md` | `--run` runs first. Same-environment comparison is strict; comparison with another environment is advisory. `--strict` requests strict comparison explicitly and does not require Ceres. |
+| `bless --candidate` | staged notebooks | ignored `candidates/` | Optional local preview; does not change committed references. |
+| `bless` | staged notebooks | `references/` | Anyone may create reviewable references from a successful local or image run with complete provenance and matching hashes. Records the environment ID and source notebook hash; never commits or pushes. |
 | `publish` | staged notebooks | original notebooks | Both modes. Strips nbtest annotations and tags, stamps mode + environment fingerprint id into notebook metadata, copies over the original. Refuses if the original changed since `run`. Never commits. |
 | `report` | `state.json` | `REPORT.md` | Rebuilds the report without running anything. |
 | `mode` | `.local.json` | `.local.json` | `mode local`, `mode image [path.sif]`, `mode` shows the current mode. |
@@ -41,20 +42,20 @@ Typical use:
 
 ```console
 $ ./nbtest validate --run all                      # local comparison
-$ ./nbtest bless --candidate examples/fmm_tomography
-$ ./nbtest mode image ~/images/inlab.sif           # approved Ceres environment
-$ ./nbtest validate --run examples/fmm_tomography
-$ ./nbtest bless examples/fmm_tomography           # after scientific review
+$ ./nbtest bless examples/fmm_tomography           # local references for review
 $ ./nbtest publish examples/fmm_tomography
 ```
+
+After publication, the scheduled Ceres run compares references. A maintainer may also run an image comparison
+manually with `./nbtest mode image ~/images/inlab.sif` followed by `./nbtest validate --run <target>`.
 
 ## Modes
 
 - **local** (default): runs in the Python environment nbtest is started from.
 - **image**: every command runs inside an Apptainer image via `apptainer exec`.
-- Mode says where notebooks execute; it is not an approval signal. Official `bless` checks the environment ID
-  against the reviewed approval policy. Ceres recomputes the ID while executing the proposed revision; submitted
-  notebook metadata or a locally edited environment document is not proof of approval.
+- Mode says where notebooks execute; neither mode needs approval to bless. The environment ID and complete
+  environment document identify the result's origin. A later Ceres run collects its own provenance and compares
+  results without treating submitted metadata as proof of its runtime.
 - `mode image <path.sif>` stores the path in `tools/nbtest/.local.json` (gitignored, per clone). `mode image`
   without a path reuses it; if none is stored or the file is gone it asks once; with no terminal it errors with
   instructions.
@@ -88,7 +89,6 @@ Committed in `tools/nbtest/references/`, mirroring repo paths, one folder per no
 
 ```
 references/
-├── policy.json                               # reviewed approved environment IDs
 ├── environments/<id>.json                   # each environment some notebook was blessed in
 └── examples/fmm_tomography/fmm_tomography/
     ├── values.json                          # numbers per cell
@@ -97,13 +97,17 @@ references/
     └── fig_<cell>_<n>.png                   # figures, downscaled (about 400 px wide; open question)
 ```
 
-- Each notebook's references record the approved environment ID and source notebook hash used for blessing.
-  Re-blessing one notebook in another approved environment changes only that notebook's reference environment.
-- `policy.json` lists approved environment IDs. Approval changes receive separate maintainer review; an image
-  name, `mode=image`, or a matching ID supplied by a contributor does not grant approval. The required Ceres
-  check executes the exact proposed revision and checks its actual environment and generated results.
-- Local candidate extracts live under ignored `tools/nbtest/candidates/`. Staged notebooks, state, reports and
-  diffs are also local; the official references above are committed with the notebooks.
+- Each notebook's references record the blessing environment ID and source notebook hash. Its complete
+  environment document is committed alongside the references. Re-blessing one notebook in another environment
+  changes only that notebook's reference environment.
+- Anyone may generate these files locally. Only a GitHub user with write access may publish them directly to
+  the upstream repository; fork contributors may submit them for review. Reference changes become official when
+  a write-access maintainer merges them. Review covers the notebook, results and environment provenance.
+- The scheduled Ceres run compares published references using its own environment record. A difference is
+  reported for review; the run never silently rewrites references. A maintainer may re-bless in Ceres and publish
+  a reviewed replacement.
+- Optional local previews live under ignored `tools/nbtest/candidates/`. Staged notebooks, state, reports and
+  diffs are also local; the reviewable references above are committed with the notebooks.
 - Compact extracts rather than full notebook copies: ~5–8 MB for all ~200 figures versus 48 MB, readable diffs.
 - The published notebooks on GitHub/Colab still show full outputs; they are independent of the references.
 
@@ -155,9 +159,8 @@ Everything a notebook produces, by default: numbers in outputs, figures, errors,
 - **Figures:** a change of image size is reported as a difference in its own right; images are resized to a common
   size and compared with matplotlib's `compare_images` (RMS on 0–255).
 - **Tolerances:** fixed defaults, strict when the current environment ID equals the notebook's reference
-  environment ID and loose otherwise during local exploration. The required Ceres check runs in an approved
-  environment and uses strict comparison. If its ID differs from the notebook's reference environment, the
-  reference needs an explicit migration and blessing; loose comparison cannot pass the merge check.
+  environment ID and loose otherwise. A scheduled Ceres run may use a different ID; it reports the
+  cross-environment comparison and any differences for review. No environment allowlist blocks blessing.
 
 | | Same environment as reference | Different environment |
 | --- | --- | --- |
@@ -172,26 +175,25 @@ Everything a notebook produces, by default: numbers in outputs, figures, errors,
 | Required package not installed | cannot happen (same packages) | skipped (missing: …) |
 | Figure or output added or removed | failed (structure changed) | failed (structure changed) |
 | Number or figure beyond tolerance | changed, counts as failure | changed, warning |
-| Changed result in an edited code cell | needs-bless in required Ceres check | reported locally as a candidate change |
+| Changed result in an edited code cell | needs-bless until the reference is updated | candidate change; may be blessed locally |
 | Edited code cell, same result | pass; source edit reported | pass; source edit reported |
-| Approved Ceres environment differs from reference | needs-bless for environment migration | comparison is advisory |
+| Scheduled Ceres environment differs from reference | not applicable | comparison is advisory |
 | New warning on stderr | reported | reported |
-| No reference | needs-bless in required Ceres check | no-ref locally |
+| No reference | no-ref; may be blessed locally | no-ref; may be blessed locally |
 | Everything within tolerance | pass | pass |
 
 - A package is "missing" (skipped) only if its top-level module is **listed in
   `tools/nbtest/optional_packages.txt`** and is not installed at all (`importlib.util.find_spec`; in local mode the
   kernel is verified to run nbtest's own Python). Any other `ModuleNotFoundError` is a failure: a typo
   (`numpyy`), a deleted local helper module, or a submodule of an installed package (e.g. `cofi.xyz`).
-- Local `validate` reports candidate changes without granting reference authority. The required Ceres check exits
-  nonzero for `needs-bless`, execution failures, structural changes outside edited cells, missing references, or
-  an environment outside its approved scope. `validate --strict` implements the merge check; an approved current
-  ID that differs from the reference ID also needs an explicit blessing. Successful comparison never updates
-  references.
-- Official blessing requires an `ok` staged result, matching original/staged hashes, complete environment
-  provenance, an approved ID, and available side-effect inspection. The manual Ceres blessing path regenerates
-  selected references at an exact revision after maintainer approval; it produces reviewable reference changes
-  and does not push directly to `main`.
+- `validate` reports changed, missing and stale references. `--strict` is an optional tighter check in any
+  environment. A PR containing local references may be reviewed and merged before Ceres runs; scheduled Ceres
+  comparison checks them afterward and reports differences without updating them automatically.
+- Blessing requires an `ok` staged result, matching original/staged hashes and a complete environment document
+  whose ID matches run state and the staged notebook stamp. It records side effects when available; if Git
+  inspection is unavailable, blessing still writes references with a prominent warning in the report and
+  committed reference metadata for reviewers. No environment ID or execution mode is excluded. A later Ceres
+  blessing can replace selected references after review and does not push directly to `main`.
 - Sampler notebooks get no special handling. After the first bless, validating again in the same environment
   reveals non-deterministic notebooks; fix with a seed or `nbtest-skip`.
 
@@ -285,14 +287,15 @@ In scope: notebooks one folder below `examples/` and `tutorials/` (39 on `main` 
 Out of scope: Docker (Apptainer only); building images and the `inlab-apptainer` definitions;
 `cofi-paper` marimo notebooks (own `build.sh`); standalone example `.py` scripts (`tools/validation/` keeps
 testing them); per-notebook tolerances, statistical sampler checks, named `record(...)` values (later, if needed).
-The Ceres runner integration is a later slice: PR validation compares without blessing; a separate manual action
-produces reviewed reference changes. Changed notebooks and their prerequisites are the first cost-limited PR target.
+The Ceres runner integration is a later slice: a scheduled run compares published references without blessing
+or silently updating them. A manual Ceres re-bless can produce reviewed replacement references when needed.
+Locally blessed references may be reviewed and merged before that scheduled run.
 
 ## Decision log
 
 | Decision | Reason |
 | --- | --- |
-| Local, terminal tool; no CI (superseded 2026-12-01: cost-limited Ceres validation and manual blessing are planned) | A required trusted check needs to execute proposed notebooks in an approved environment; automatic baseline updates remain prohibited. |
+| Local, terminal tool; no CI (superseded 2026-12-01 by a required Ceres check; superseded again 2026-12-02 by scheduled Ceres comparison) | Local blessing and review precede publication; Ceres compares published results on its existing schedule without automatic baseline updates. |
 | Apptainer only, no Docker | The team uses Apptainer; image choice is just a `.sif` path. |
 | Reference image = the `.sif` used to bless, recorded by name + sha256 (superseded 2026-11-26: the reference is the blessed environment ID; the `.sif` name + sha256 are still recorded in image mode) | Keeps nbtest independent of how images are built; `.def` issues are handled elsewhere. |
 | `nbtest mode local|image`, remembered in `.local.json` | Local by default for Bob; image is handy for maintainers; banner prevents surprises. |
@@ -327,7 +330,8 @@ produces reviewed reference changes. Changed notebooks and their prerequisites a
 | Ceres image preflight passed (2026-11-26): Fedora 42 image has Git and resolves both directories of the linked worktree through the default home bind | Tracked side effects, including vtem_max's `.npy`, remain detectable without a special Git bind for the agreed Ceres layout. Recheck if the worktree moves outside the bound home. |
 | Reference environment = the environment each notebook was blessed in, identified by its environment ID; `bless` allowed in any mode; strict tolerances and `changed`-as-failure apply when the current environment ID matches the notebook's reference, loose otherwise; mode only says where notebooks execute and is not verified (2026-11-26) | Apptainer is the expected reference but must not be the only one: a CPU-specific build bug in the image would otherwise block blessing new results. Per-notebook environment IDs allow re-blessing one notebook elsewhere. |
 | The environment ID covers only what can change results while notebooks are unchanged; it excludes the cofi-examples commit/dirty flag, paths, host kernel release, mode, image path and nbtest's own matplotlib backend (2026-11-26) | Measured on the 2B.1 draft: a notebook edit, an unrelated commit or `MPLBACKEND` in the shell each changed the ID of an unchanged environment, which would make every commit look like a new reference environment. |
-| `bless` allowed in any mode (superseded 2026-12-01: official references require an approved environment; any environment may generate ignored candidates) | An arbitrary local fingerprint is diagnostic provenance, not a reproducible or trusted baseline. Mode alone is not the approval criterion. |
-| Differences in edited cells never fail (superseded 2026-12-01: changed results in edited cells require blessing in the Ceres check) | A source edit cannot bypass the required result comparison. Edited cells with matching results can pass with the edit reported. |
-| Ceres validation compares an exact proposed revision and never updates references; manual blessing generates reviewed changes (2026-12-01) | Prevents an unexpected run from silently becoming the new scientific baseline. |
+| `bless` allowed in any mode (restricted on 2026-12-01; unrestricted local blessing restored 2026-12-02) | Any contributor working on an important notebook should be able to capture reproducible results with complete environmental provenance. |
+| Differences in edited cells never fail (superseded 2026-12-01; revised 2026-12-02 to local blessing and review) | A source edit cannot bypass comparison; changed results need a reviewed reference update, which may come from a local environment. |
+| Ceres validation compares an exact proposed revision and never updates references (2026-12-01; changed 2026-12-02 from merge gate to scheduled comparison) | It reports differences after publication; a reviewed Ceres re-bless may replace references but the scheduled run never does so automatically. |
 | Image isolation redirects `PYTHONUSERBASE` instead of disabling the user site (2026-12-01) | Fedora 42 only exposes `/usr/local` packages when user-site support is enabled. The existing Ceres SIF passed all seven smoke notebooks with a redirected empty user base and the image's Python. |
+| Local blessing and publication policy (2026-12-02) | `bless` writes references from any successful environment with complete provenance; `--candidate` remains an optional preview. Only a GitHub user with write access may publish directly to upstream; fork contributors may submit reference PRs for maintainer review. No approved-environment allowlist or mandatory premerge Ceres run is used. |
