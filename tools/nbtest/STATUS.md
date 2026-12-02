@@ -7,7 +7,9 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
 - Design updated for local blessing and reference review, with scheduled validation deferred to its separate
   system (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
-  `e202d01`; public mode and environment commands as `9b001f3`. These commits are pushed to `origin/nbtest`.
+  `e202d01`; public mode and environment commands as `9b001f3`. The first atomic reference and validation
+  implementation is committed locally as `4a07463`. Earlier implementation commits through `9b001f3` are
+  pushed to `origin/nbtest`.
   Slice 2B passed Ceres acceptance through the public wrapper in both the existing and rebuilt Fedora SIFs:
   seven of seven smoke notebooks, trusted staged hashes and clean Git status in each.**
 - Branch `nbtest`, created from `origin/main` at `d81ceb7`; pushed to `origin/nbtest` (tracking set). The maintainer's checkout lives in a
@@ -24,6 +26,9 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
   provenance warning. The notebook's `cofi.__version__` output is `0.2.12`, while distribution metadata reports
   `0.2.10+45.gc5d2949`; both facts are visible in the notebook/reference provenance and need reconciliation
   before treating this development baseline as an official scientific reference.
+- Step 1 review is complete: a fresh `cofidev` run validated against the committed local reference; deliberate
+  number, image, structure, source-edit, side-effect and interruption cases were checked. The worktree is clean;
+  the commit has not been pushed.
 
 ## Ordered plan (revised 2026-12-02)
 
