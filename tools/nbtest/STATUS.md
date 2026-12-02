@@ -4,7 +4,8 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
 
 ## Current state
 
-- Design updated for local blessing, reference review and scheduled Ceres comparison (`DESIGN.md`). **Slice 1 (`run`, local mode)
+- Design updated for local blessing and reference review, with scheduled validation deferred to its separate
+  system (`DESIGN.md`). **Slice 1 (`run`, local mode)
   is committed as `b063399`; Slice 2A (state and local report) as `c8034e1`; Slice 2B.1 provenance code as
   `e202d01`; public mode and environment commands as `9b001f3`. These commits are pushed to `origin/nbtest`.
   Slice 2B passed Ceres acceptance through the public wrapper in both the existing and rebuilt Fedora SIFs:
@@ -16,7 +17,7 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
 ## Ordered plan (revised 2026-12-02)
 
 1. **Design policy (revised 2026-12-02)** — anyone may bless locally with complete provenance. GitHub write
-   access governs direct upstream publication; a scheduled Ceres run compares published results afterward.
+   access governs direct upstream publication. Scheduled validation is outside nbtest's implementation scope.
 2. **Finish Slice 2B (done 2026-12-01)** — public `mode`/`env` and the image wrapper use the image's Python
    and a redirected private user base; Ceres acceptance passed in both SIFs.
 3. **Define reference provenance and review (done 2026-12-02)** — record the blessing environment ID,
@@ -29,26 +30,21 @@ Last updated: 2026-12-02. Update this file whenever work is done or a decision i
 5. **Implement optional local candidates** — `bless --candidate` writes previews under ignored `candidates/`;
    it is not required before ordinary local blessing.
 6. **Implement blessing in any environment** — require `ok` execution, matching hashes and complete provenance;
-   record the environment ID and notebook source hash. Persist a prominent review warning if side-effect
-   inspection was unavailable.
-   Write reviewable reference files; the command itself never commits or pushes.
-7. **Integrate scheduled Ceres comparison** — use the existing validation schedule to rerun published notebooks
-   and compare with references. Report differences without replacing references automatically; this is not a
-   premerge gate.
-8. **Add optional manual Ceres re-blessing** — when a scheduled difference warrants a new reference, regenerate
-   selected results at an exact revision and prepare reviewable changes; never push directly to `main`.
-9. **Set publication review and acceptance cases** — only GitHub users with write access publish directly to
+   record the environment ID and notebook source hash. Automatically warn in terminal output, `REPORT.md` and
+   committed per-notebook reference metadata when side-effect inspection failed or is unknown for an older
+   staged run. Write reviewable reference files; the command itself never commits or pushes.
+7. **Set publication review and acceptance cases** — only GitHub users with write access publish directly to
    upstream; fork contributors may submit reference PRs for maintainer review. Exercise local blessing, changed
-   cells, missing references, incomplete provenance, unavailable side effects and cross-environment Ceres reports.
+   cells, missing references, incomplete provenance, unavailable or unknown side effects and cross-environment
+   comparison reports.
    Then implement `publish` and report details.
-10. **Cleanup only after explicit approval** — remove `tools/run_notebooks/`, `tools/post_update.sh` and the old
+8. **Cleanup only after explicit approval** — remove `tools/run_notebooks/`, `tools/post_update.sh` and the old
     notebook workflow; update `tools/README.md` and the external image integration documentation. Keep
     `tools/validation/`.
 
 **Current boundary:** steps 1–3 are specified, and Slice 2B is implemented. Step 4, comparison, is next.
-No environment allowlist, candidate command, comparison, blessing or nbtest Ceres integration exists yet.
-The existing scheduled validation does not yet compare nbtest's committed references; step 7 must add that
-comparison before a weekly run can confirm locally blessed results.
+No environment allowlist, candidate command, comparison or blessing exists yet. Existing scheduled validation
+does not yet compare nbtest references; any future integration will be designed in the validation system.
 
 ## Slice 2A: persistent state and local report (APPROVED 2026-11-26)
 
@@ -148,8 +144,8 @@ an approval token. Blessing is allowed in any environment with complete provenan
    both resolved Git directories are visible. A worktree's `.git` is a pointer into the main checkout, and binding
    only the worktree can otherwise make tracked side-effect warnings silently unavailable.
 4. If either Git check fails, stop before implementing image execution and decide the minimum bind set. A run
-   may proceed without side-effect inspection, but `bless` must put a prominent warning in the report and
-   committed reference metadata; do not silently lose the vtem_max tracked `.npy` warning.
+   may proceed without side-effect inspection, but `bless` must warn in the terminal, report and committed
+   per-notebook reference metadata; do not silently lose the vtem_max tracked `.npy` warning.
 5. After mode provenance is implemented, rerun `./nbtest run @smoke` on Fedora in the reference image and retain
    the raw outcomes, side-effect availability, hashes and Git before/after status.
 
@@ -162,7 +158,8 @@ an approval token. Blessing is allowed in any environment with complete provenan
 - Future `bless --candidate` is an optional local preview. `bless` accepts staged copies from any environment
   when execution succeeded and provenance is complete (original/staged hashes, mode, environment ID and the
   environment document). Each blessed notebook records its environment ID and source notebook hash. If
-  side-effect inspection was unavailable, blessing succeeds with a prominent review warning.
+  side-effect inspection failed or the staged notebook is from an older run with unknown inspection status,
+  blessing succeeds with a prominent review warning.
 
 **Ceres image preflight (2026-11-26):** Host Rocky Linux 8.10, Apptainer 1.5.4; image
 `/home/kitc/inlab-apptainer/inlab.sif` contains Fedora 42 x86_64, Git 2.54.0 and Python 3.13.13.
