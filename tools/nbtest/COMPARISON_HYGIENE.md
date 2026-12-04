@@ -63,6 +63,12 @@ they are compared and remain visible. If a notebook intentionally demonstrates a
 exception, decide on a narrow external policy for that exact cell and error before
 allowing it to bless.
 
+The runner now sets nbclient's `force_raise_errors` because `allow_errors=False`
+alone still permits a cell tagged `raises-exception` to finish. A scratch notebook
+with that tag and an intentional `ValueError` was confirmed to fail at cell 1.
+Legacy staged copies containing an `error` output are also refused at blessing and
+comparison, even if their saved status says `ok`.
+
 Numeric tolerance applies to numeric tokens within exposed outputs, not to all scientific
 state. A numeric-only comparison would miss missing outputs, failed kernels, changed
 labels, corrupt figures and changed generated files. The next coverage pilot should
