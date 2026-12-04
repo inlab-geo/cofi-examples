@@ -1,0 +1,72 @@
+# Output comparison audit (2026-12-04)
+
+This audit uses the 44 notebooks found by `nbtest` discovery and repeat runs in the local
+`cofidev` environment. It does not assert that every result is scientifically correct.
+Notebook sources were not changed.
+
+## What the notebooks expose
+
+| Output class | Evidence | Current comparison boundary |
+| --- | --- | --- |
+| Displayed numbers and text | 317 `text/plain` values, plus streams | Numeric tokens use `rtol`/`atol`; surrounding text and numeric layout still matter. |
+| Figures | 234 stored PNG displays | PNGs must decode; dimensions and resized pixels are compared. Their duplicate `<Figure size …>` repr is presentation text. |
+| Rich display | 19 Markdown and 11 HTML values | Compare the actual rich content; xarray HTML section UUIDs are presentation identifiers. |
+| Streams | 646 stdout and 1,951 stderr records | Keep substantive messages from both channels. Tqdm rates and elapsed time are presentation details; the final percent and count remain checked. |
+| Execution errors | One saved `error` output | An uncaught cell exception stops the run and prevents blessing. The saved error is historical evidence, not a successful result. |
+| Files | `caber_preprocessing` writes `caber_survey.npy` | The run records file side effects but does not yet compare file contents. |
+
+Four checked-in notebooks have no saved outputs. Fresh execution may produce outputs, but
+neither checked-in output counts nor a successful kernel exit prove scientific coverage.
+
+## Repeat-run observations
+
+- Reduced-likelihood regression: three saved local runs had 1,094 aligned numeric pairs
+  and 16 image comparisons with no drift.
+- Xray tomography: three saved local runs had 116 aligned numeric pairs and eight image
+  comparisons with no drift; progress text changed in 16 places. After progress
+  normalization, the first two runs have no output differences.
+- Caber preprocessing: two isolated local runs completed. Each produced the same
+  84,496-byte `caber_survey.npy` (SHA-256
+  `39158fb8d5979d1ae51d146cfe490ddb4ffdc2de7ab5da7406341a0dbce5748d`),
+  five identical comparison images, and the same meaningful output after masking
+  temporary kernel paths and a Python object address. This file was inspected
+  manually; `validate` does not yet compare its bytes.
+- Sea-level regression: two local attempts reached an xarray HTML display but failed
+  later in cell 67 because local ArviZ lacks `plot_trace_dist`. The HTML section UUID
+  changed, and the displayed xarray numbers also changed. The notebook remains
+  unblessable from this environment. Masking the UUID must not mask those numbers.
+- Slime-mould sampler: three saved local runs showed 30 of 92 numerical pairs outside
+  `rtol=1e-3`, plus structural and image-size differences. A general tolerance increase
+  would hide real variation; this needs a notebook-specific review.
+- The checked-in surface-wave tutorial has many intermediate progress frames, but a
+  repeat execution was not attempted in this local audit because of its runtime.
+
+## Rules exercised
+
+Comparison now aligns code cells by code-cell order, so adding prose does not shift the
+comparison. It masks observed object addresses, site-package roots, temporary
+`ipykernel` source paths, and xarray section UUIDs. It collapses consecutive tqdm-style
+updates to completed and final incomplete counts. PNG and Markdown content take
+precedence over their duplicate plain-text object repr. Raw references remain unchanged.
+
+Deliberate controls confirmed that adding Markdown passes, changing a scientific number
+is reported, removing an output is structural, an incomplete progress count is reported,
+a different progress rate passes, and an invalid PNG is rejected. The repeat xray and
+caber outputs have no differences under the new rules.
+
+## Remaining decisions
+
+Keep uncaught execution errors and timeouts blocking. Merely reaching the last cell is
+insufficient: `allow_errors=True` could preserve a failed calculation and let later cells
+produce misleading output. Warnings or ordinary stderr text are not execution errors;
+they are compared and remain visible. If a notebook intentionally demonstrates an
+exception, decide on a narrow external policy for that exact cell and error before
+allowing it to bless.
+
+Numeric tolerance applies to numeric tokens within exposed outputs, not to all scientific
+state. A numeric-only comparison would miss missing outputs, failed kernels, changed
+labels, corrupt figures and changed generated files. The next coverage pilot should
+compare the existing `caber_survey.npy` artifact externally, without changing the
+notebook, then decide whether a small tracked artifact rule is justified. Warning-path
+and scientific-log volatility in other notebooks still need repeat-run evidence before
+additional exclusions are added.

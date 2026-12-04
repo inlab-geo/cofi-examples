@@ -88,6 +88,18 @@ nbtest. The audit below uses stored outputs of the 44 checked-in notebooks and t
 
 ### Remediation plan (direction agreed 2026-12-02; no code until the maintainer says build)
 
+Comparison hygiene started on 2026-12-04 at the maintainer's request. See
+`COMPARISON_HYGIENE.md` for the 44-notebook output inventory, repeat-run results,
+negative controls and coverage limits. The local implementation handles code-cell
+ordinal alignment, measured progress and presentation identifiers, rich text and
+duplicate figure/Markdown reprs. The earlier proposal to omit all stderr is withdrawn:
+pyGIMLi stderr includes data-error estimates and solver information. Substantive stderr
+remains compared. The sea-level notebook fails in local `cofidev` because its ArviZ
+lacks `plot_trace_dist`; this is an execution failure and cannot be blessed. The
+file-producing caber notebook succeeded twice with identical `.npy` bytes, but artifact
+contents are not yet covered by `validate`. Config opt-outs, provenance tightening and
+annotations remain future steps.
+
 Decision: opt-outs, exclusions and numeric exceptions live in tracked config, never in notebooks (no tags,
 assertions, seeds or stamps). Rules apply when comparing, not when blessing (references keep the raw text), so
 adding a rule needs no re-bless. Verified addition to item 1 above: xarray/ArviZ HTML outputs carry random UUID

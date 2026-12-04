@@ -174,7 +174,7 @@ artifacts outside the notebook. A later file-producing pilot should establish wh
 checking. Keep the numeric policy in `tolerances.json`; do not add a second configuration format until a concrete
 pilot needs one. In-memory results that a notebook never exposes cannot be verified by output comparison.
 
-- **Cell matching:** currently by position, with source hashes used to label edits; cell ids are only a hint,
+- **Cell matching:** currently by code-cell order, with source hashes used to label edits; cell ids are only a hint,
   because nbformat assigns random ids when reading the 15 notebooks still in nbformat 4.4. Edited code cells are
   compared and labelled. An edit whose
   results still match may pass with the source change reported; changed results require reference review. New or
@@ -184,10 +184,14 @@ pilot needs one. In-memory results that a notebook never exposes cannot be verif
 - **Numbers:** text outputs are tokenised into words and numbers and aligned against the reference with a diff
   algorithm, not by position. Numbers inside names are ignored (`np.float64`, `x2`, `v1.0`). "Text changed" is
   reported separately from "value changed".
-- **Automatic exclusions (planned, not implemented):** start with recognisable progress and timing formats such
-  as tqdm and `%timeit`, based on measured false positives. Keep other changed output visible until a concrete
-  example justifies a narrow rule. Broad suppression of stdout, stderr or all numbers followed by seconds could
-  hide scientific results, including travel times and receiver functions.
+- **Measured comparison hygiene (started 2026-12-04):** collapse tqdm-style intermediate
+  frames while keeping completed and final counts; mask object addresses, xarray section
+  UUIDs and transient import/kernel paths; compare HTML and Markdown text with numeric
+  tolerances; compare PNG pixels instead of duplicate figure repr text. Both stdout and
+  stderr retain substantive content. See `COMPARISON_HYGIENE.md` for repeat-run evidence.
+  Further exclusions need concrete runs; broad suppression of stderr or all numbers
+  followed by seconds could hide scientific results, including travel times and receiver
+  functions.
 - **Figures:** a change of image size is reported as a difference in its own right; images are resized to a common
   size and compared with RGB root-mean-square pixel difference (RMS on 0–255). The current implementation uses
   Pillow to decode and resize figures before this comparison.
@@ -380,3 +384,4 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Changed results fail by default (2026-12-02) | Broad cross-environment limits account for ordinary platform drift; results beyond them require review. `--advisory` is an explicit exploratory exit-status override for nonstructural changes. Structural changes and absent references still fail. |
 | Scientific coverage pilot (revised 2026-12-02) | Output capture alone cannot establish that a notebook exposes its important result. A notebook-local assertion pilot was tested and then reverted: examples must remain unchanged for validation. Explore read-only checks of existing outputs and generated artifacts before adding any new declaration format. Do not claim full scientific coverage from a passing generic comparison. |
 | Opt-outs and exclusions in tracked config (2026-12-02) | Example notebooks stay unchanged. Global normalisation of addresses, progress, paths and UUIDs, stderr as notes, hash-aligned code cells, per-cell entries only for samplers, and SIF, dirty-source and input provenance before merge. Details and checks in `STATUS.md`. |
+| Measured stderr and execution policy (2026-12-04) | Uncaught cell errors, timeouts and kernel failures block blessing even if the notebook reaches later cells; ordinary stderr is output, not an execution error. Keep substantive stderr in comparison because pyGIMLi writes scientific and solver information there. Only demonstrated volatile progress and path fragments are normalised. `COMPARISON_HYGIENE.md` records the evidence and remaining artifact-coverage gap. |
