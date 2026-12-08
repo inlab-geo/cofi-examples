@@ -1,6 +1,39 @@
 # nbtest status
 
-Last updated: 2026-12-02. Update this file whenever work is done or a decision is made.
+Last updated: 2026-12-09. Update this file whenever work is done or a decision is made.
+
+## Updated `cofidev` execution audit (2026-12-07 to 2026-12-09)
+
+- The updated local `cofidev` has all modules in `optional_packages.txt`, including
+  `pygimli` and `pyfm2d`. Its nbtest environment ID is `env-c734cd3312b6`.
+  `./nbtest run @smoke` passed seven of seven notebooks in about 1m40s.
+- A wider diagnostic execution passed **41 distinct notebooks out of 44**. The
+  passes were collected across interrupted batches, not one complete `run all`.
+  No notebook produced an ordinary execution failure. The three remaining
+  notebooks are the long Neptune Bayesian notebook, the surface-wave example,
+  and the surface-wave tutorial. The Neptune notebook enables 10,000 and 50,000
+  MCMC steps; its checked-in output reports nearly two hours of sampling.
+  The surface-wave example requests 12 chains of 350,000 iterations; it timed
+  out once at cell 30 under a 30-minute cell limit. The surface-wave tutorial
+  was interrupted during a long local run. Isolated timing checks are in progress.
+- For the 41 successful staged copies, saved hashes, source hashes, execution
+  stamps, and environment IDs matched their run records. All 1,142 code cells
+  and 15,736 output records parsed; 263 PNG figures decoded. This verifies
+  capture and file integrity, not scientific correctness.
+- Two `vtem_max` notebooks wrote files during execution: one changed the tracked
+  `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
+  Copies and SHA-256 evidence are retained in ignored
+  `state/full_suite_20261207/`; the tracked file was restored and the generated
+  untracked file removed after the run. Four of the six saved arrays in the
+  regenerated `.npy` differ numerically from the tracked file. Staged outputs
+  from the downstream VTEM notebooks therefore depend on generated inputs whose
+  contents nbtest does not yet fingerprint. Review these before blessing.
+- The only existing reference, reduced-likelihood linear regression, differs
+  from this updated `cofidev` run: 43 numeric, two image-RMS, and six text or
+  layout differences under cross-environment tolerances. Its reference was
+  created from a different, dirty editable cofi checkout. No automatic
+  re-blessing has been performed. The run evidence is saved in ignored
+  `state/full_suite_20261207/`; notebook sources were not edited.
 
 ## Current state
 
