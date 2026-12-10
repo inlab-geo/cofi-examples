@@ -52,6 +52,12 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   then had zero text or structural differences and six pixel-identical figures.
   Absolute cofi source warning paths in other notebooks still need a measured
   cross-environment comparison before any further path masking.
+- Comparison-hygiene code in `references.py` and the blocking-error setting in
+  `runner.py` remain uncommitted for maintainer review. No new reference was
+  blessed. The next measured coverage step is to track generated input-file
+  contents for `vtem_max`; stochastic cell exceptions need an external
+  scientific invariant first. The existing reduced-likelihood reference's
+  changed Newton-CG success flag needs scientific review before re-blessing.
 - Two `vtem_max` notebooks wrote files during execution: one changed the tracked
   `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
   Copies and SHA-256 evidence are retained in ignored
