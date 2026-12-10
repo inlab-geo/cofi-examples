@@ -31,6 +31,12 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   remain checked. A deliberate version, count or non-progress widget change
   remains visible. Raw reference data remains unchanged; notebook-level widget
   state is not compared.
+- A repeat of the seeded slime-mould notebook still changed numerical values
+  and figures beyond the global tolerances. One cell's identical logical stdout
+  was arbitrarily split into four versus six records; comparison now joins
+  adjacent ordinary stream chunks on the same channel. A narrow check confirmed
+  the false structural difference disappears while the substantive variation
+  remains. No per-cell opt-out has been added.
 - Two `vtem_max` notebooks wrote files during execution: one changed the tracked
   `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
   Copies and SHA-256 evidence are retained in ignored

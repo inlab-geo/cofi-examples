@@ -82,6 +82,15 @@ comparison data. Unchanged later cells stayed paired; added, removed and moved
 cells were structural. The existing reduced-likelihood reference still reported
 the same 51 differences and no spurious structural or source mismatch.
 
+An updated-environment slime-mould repeat exposed an output-count false positive:
+one code cell's stdout was split into four records in one run and six in the
+other. Comparison now joins adjacent ordinary stream chunks on the same channel
+before counting outputs, while preserving stdout/stderr separation, rich outputs
+and canonical progress frames. Focused checks reduced both versions of this cell
+to one output; the existing reduced-likelihood comparison still reported the
+same 51 differences. The slime-mould scientific values and figures still vary
+outside global tolerances, so this does not make that notebook stable.
+
 ## Remaining decisions
 
 Keep uncaught execution errors and timeouts blocking. Merely reaching the last cell is
