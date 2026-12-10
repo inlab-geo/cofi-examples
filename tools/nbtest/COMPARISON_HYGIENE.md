@@ -138,3 +138,23 @@ compare the existing `caber_survey.npy` artifact externally, without changing th
 notebook, then decide whether a small tracked artifact rule is justified. Warning-path
 and scientific-log volatility in other notebooks still need repeat-run evidence before
 additional exclusions are added.
+
+## Generated-file coverage pilot (2026-12-10)
+
+Read-only inspection confirmed the existing tracked `caber_survey.npy` has the
+same 84,496 bytes and SHA-256 as the two earlier isolated runs. It contains three
+consecutive NumPy arrays: two scalar object arrays and a finite 2,822-element
+`float64` array. A byte hash is a useful same-environment regression signal for
+this file; numeric tolerances alone cannot describe its two object payloads.
+The current `validate` command still compares notebook outputs, not this file.
+
+The tracked and archived regenerated `three_survey_lines_lhs.npy` files each
+contain six arrays with matching shapes and dtypes. Their first two arrays are
+identical; the four numeric arrays differ substantially (maximum absolute
+differences of 108, 590,983, 100.8 and 473,137). Their SHA-256 values differ.
+An unconditional byte-equality rule would flag the notebook's stochastic
+generation, while a global `1e-3` or `1e-6` numeric tolerance would also fail.
+Before adding an artifact rule, define the scientific invariant for this
+generator and decide which downstream files need exact bytes, array-level
+tolerances or structural checks. These rules can read staged-run artifacts
+externally; the notebook sources need no changes.

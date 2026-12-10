@@ -85,6 +85,14 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   passed after only the input hash changed; deliberate output drift reported
   both a comparison difference and the changed-input note. The repository's
   active reference was untouched.
+- A read-only generated-file pilot inspected `caber_survey.npy` and the tracked
+  versus archived regenerated `three_survey_lines_lhs.npy`. The Caber file still
+  matches both earlier runs byte for byte, but contains two object arrays as
+  well as one finite numeric array. The VTEM files have the same six array
+  shapes and dtypes but four arrays differ substantially. A universal byte or
+  numeric rule would misclassify this stochastic generator. The next artifact
+  step is to define specific scientific invariants and decide which files
+  warrant an external comparison rule; details are in `COMPARISON_HYGIENE.md`.
 - The only existing reference, reduced-likelihood linear regression, differs
   from this updated `cofidev` run: 43 numeric, two image-RMS, and six text or
   layout differences under cross-environment tolerances. Its reference was
