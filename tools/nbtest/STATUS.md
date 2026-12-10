@@ -52,20 +52,35 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   then had zero text or structural differences and six pixel-identical figures.
   Absolute cofi source warning paths in other notebooks still need a measured
   cross-environment comparison before any further path masking.
-- Comparison-hygiene code in `references.py` and the blocking-error setting in
-  `runner.py` remain uncommitted for maintainer review. No new reference was
-  blessed. The next measured coverage step is to track generated input-file
-  contents for `vtem_max`; stochastic cell exceptions need an external
-  scientific invariant first. The existing reduced-likelihood reference's
-  changed Newton-CG success flag needs scientific review before re-blessing.
+- Comparison-hygiene code in `references.py`, the blocking-error setting in
+  `runner.py`, and an input fingerprint implementation remain uncommitted for
+  maintainer review. No new reference was blessed. Stochastic cell exceptions
+  need an external scientific invariant first. The existing reduced-likelihood
+  reference's changed Newton-CG success flag needs scientific review before
+  re-blessing.
 - Two `vtem_max` notebooks wrote files during execution: one changed the tracked
   `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
   Copies and SHA-256 evidence are retained in ignored
   `state/full_suite_20261207/`; the tracked file was restored and the generated
   untracked file removed after the run. Four of the six saved arrays in the
   regenerated `.npy` differ numerically from the tracked file. Staged outputs
-  from the downstream VTEM notebooks therefore depend on generated inputs whose
-  contents nbtest does not yet fingerprint. Review these before blessing.
+  from the downstream VTEM notebooks therefore depend on generated inputs. The
+  new pre-run fingerprint detects the different `.npy` bytes for downstream
+  runs, but does not compare the generator's output file with a reference.
+  Review these artifacts before blessing.
+- Input provenance pilot (2026-12-10): the existing pre-run folder snapshot now
+  yields a deterministic SHA-256 over sorted non-notebook paths and file hashes,
+  plus a file count. The staged record retains this fingerprint with its staged
+  hash; `bless` copies it into reference metadata. If a later output comparison
+  differs, `validate` includes a note when both input fingerprints exist and
+  differ. A focused check confirmed that replacing the VTEM `.npy` digest with
+  the archived generated digest changes the fingerprint. One real local run of
+  `nonlinear_curve_fitting.ipynb` passed with exit 0, and its saved one-file
+  fingerprint matched a fresh folder snapshot. Older references without this
+  field still compare. This is provenance evidence, not validation of generated
+  artifact contents; it does not cover ignored files, downloads, or files
+  outside the notebook folder. Git snapshot failure leaves the fingerprint
+  unknown and retains the existing side-effect warning.
 - The only existing reference, reduced-likelihood linear regression, differs
   from this updated `cofidev` run: 43 numeric, two image-RMS, and six text or
   layout differences under cross-environment tolerances. Its reference was
