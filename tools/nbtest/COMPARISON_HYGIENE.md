@@ -106,6 +106,16 @@ span solution, summary and plot cells. Skipping all of them would remove most
 of the algorithm's evidence. A notebook-specific external scientific check
 needs to be defined before any per-cell opt-out is accepted.
 
+A same-environment pyGIMLi ERT repeat exposed presentation fields in substantive
+stderr: timestamps, cache access details and paths, plus explicitly labelled
+forward-calculation timings in stdout. One identical `relativeError` diagnostic
+line moved within a stream. Comparison now normalises only those measured
+fields and places that exact diagnostic line in a stable position while keeping
+its content and count. Scientific data-error estimates, mesh counts and travel
+times remain compared. The repeat then had zero text or structural differences
+and six pixel-identical figures. Absolute cofi source warning paths in other
+notebooks remain an untested cross-environment case.
+
 ## Remaining decisions
 
 Keep uncaught execution errors and timeouts blocking. Merely reaching the last cell is
