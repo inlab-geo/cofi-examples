@@ -19,10 +19,11 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   141 minutes at the maintainer's direction because reporting every long
   notebook is unnecessary for constructing validation. It remains unverified,
   not failed. nbtest recorded exit 130 and shut down the kernel.
-- For the 43 successful staged copies, saved hashes, source hashes, execution
-  stamps, and environment IDs matched their run records. All 1,217 code cells
-  and 15,859 output records parsed; 277 PNG figures decoded. The comparison
-  progress rule reduces the raw records to 1,705 effective records. This verifies
+- For the initial 43 successful staged copies, saved hashes, source hashes,
+  execution stamps, and environment IDs matched their run records. All 1,217
+  code cells and 15,859 output records parsed; 277 PNG figures decoded. After
+  the slime-mould repeat and stream normalization, the current 43 staged copies
+  have 15,861 raw records reduced to 1,049 comparison records. This verifies
   capture and file integrity, not scientific correctness.
 - The freshly executed surface-wave tutorial exposed 41 widget-view JSON outputs
   absent from its checked-in copy. All are `Ray tracing` progress displays at

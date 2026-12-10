@@ -68,8 +68,9 @@ The reference retains the original widget JSON. Widget state held in notebook
 metadata is not compared, so this rule does not assert the value of a general
 interactive widget.
 
-The 43 successful notebooks in updated `cofidev` yielded 15,859 raw output
-records. Comparison-time progress collapse reduced these to 1,705 records;
+The first 43 successful notebooks in updated `cofidev` yielded 15,859 raw
+output records. After the slime-mould repeat and the stream normalization below,
+the current staged copies have 15,861 raw records and 1,049 comparison records;
 the raw staged notebooks remain intact. The reduced-likelihood notebook ran
 twice in the updated environment with zero text differences at the tight
 numeric tolerance and eight pixel-identical figures. Its `kernel_full`
