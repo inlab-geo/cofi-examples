@@ -1,24 +1,24 @@
 # nbtest status
 
-Last updated: 2026-12-09. Update this file whenever work is done or a decision is made.
+Last updated: 2026-12-10. Update this file whenever work is done or a decision is made.
 
 ## Updated `cofidev` execution audit (2026-12-07 to 2026-12-09)
 
 - The updated local `cofidev` has all modules in `optional_packages.txt`, including
   `pygimli` and `pyfm2d`. Its nbtest environment ID is `env-c734cd3312b6`.
   `./nbtest run @smoke` passed seven of seven notebooks in about 1m40s.
-- A wider diagnostic execution passed **41 distinct notebooks out of 44**. The
+- A wider diagnostic execution passed **43 distinct notebooks out of 44**. The
   passes were collected across interrupted batches, not one complete `run all`.
-  No notebook produced an ordinary execution failure. The three remaining
-  notebooks are the long Neptune Bayesian notebook, the surface-wave example,
-  and the surface-wave tutorial. The Neptune notebook enables 10,000 and 50,000
-  MCMC steps; its checked-in output reports nearly two hours of sampling.
-  The surface-wave example requests 12 chains of 350,000 iterations; it timed
-  out once at cell 30 under a 30-minute cell limit. The surface-wave tutorial
-  was interrupted during a long local run. Isolated timing checks are in progress.
-- For the 41 successful staged copies, saved hashes, source hashes, execution
-  stamps, and environment IDs matched their run records. All 1,142 code cells
-  and 15,736 output records parsed; 263 PNG figures decoded. This verifies
+  No notebook produced an ordinary execution failure. The surface-wave example
+  requests 12 chains of 350,000 iterations: it timed out once under a 30-minute
+  limit, then passed in 57m54s with a one-hour limit. The surface-wave tutorial
+  passed in 12m11s in its checked-in fast mode. Both had no reported side effects
+  and their kernels and child workers exited. The remaining Neptune Bayesian
+  notebook enables 10,000 and 50,000 MCMC steps; its checked-in output reports
+  nearly two hours of sampling. An isolated full-length run is in progress.
+- For the first 42 successful staged copies, saved hashes, source hashes, execution
+  stamps, and environment IDs matched their run records. All 1,165 code cells
+  and 15,753 output records parsed; 268 PNG figures decoded. This verifies
   capture and file integrity, not scientific correctness.
 - Two `vtem_max` notebooks wrote files during execution: one changed the tracked
   `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
