@@ -144,12 +144,13 @@ nbtest. The audit below uses stored outputs of the 44 checked-in notebooks and t
 
 Comparison hygiene started on 2026-12-04 at the maintainer's request. See
 `COMPARISON_HYGIENE.md` for the 44-notebook output inventory, repeat-run results,
-negative controls and coverage limits. The local implementation handles code-cell
-ordinal alignment, measured progress and presentation identifiers, rich text and
+negative controls and coverage limits. The local implementation anchors code
+cells by source hash, pairs edits within gaps, and handles measured progress and
+presentation identifiers, rich text and
 duplicate figure/Markdown reprs. The earlier proposal to omit all stderr is withdrawn:
 pyGIMLi stderr includes data-error estimates and solver information. Substantive stderr
-remains compared. The sea-level notebook fails in local `cofidev` because its ArviZ
-lacks `plot_trace_dist`; this is an execution failure and cannot be blessed. The
+remains compared. The sea-level notebook failed in the earlier `cofidev` because
+its ArviZ lacked `plot_trace_dist`; it passed after the environment update. The
 file-producing caber notebook succeeded twice with identical `.npy` bytes, but artifact
 contents are not yet covered by `validate`. Config opt-outs, provenance tightening and
 annotations remain future steps.

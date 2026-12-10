@@ -43,8 +43,10 @@ neither checked-in output counts nor a successful kernel exit prove scientific c
 
 ## Rules exercised
 
-Comparison now aligns code cells by code-cell order, so adding prose does not shift the
-comparison. It masks observed object addresses, site-package roots, temporary
+Comparison now anchors unchanged code cells by source hash and pairs edited cells
+by order within gaps. Adding prose does not shift the comparison; added and
+removed code cells are structural changes rather than causing every later cell
+to appear changed. It masks observed object addresses, site-package roots, temporary
 `ipykernel` source paths, and xarray section UUIDs. It collapses consecutive tqdm-style
 updates to completed and final incomplete counts. PNG and Markdown content take
 precedence over their duplicate plain-text object repr. Raw references remain unchanged.
@@ -74,6 +76,11 @@ numeric tolerance and eight pixel-identical figures. Its `kernel_full`
 optimizer reported `Success: False` in both runs, compared with `True` in all
 three saved runs from the older environment. The regular `validate` command
 returned exit 1 against the older reference.
+
+An alignment check inserted, removed, edited and moved code cells in temporary
+comparison data. Unchanged later cells stayed paired; added, removed and moved
+cells were structural. The existing reduced-likelihood reference still reported
+the same 51 differences and no spurious structural or source mismatch.
 
 ## Remaining decisions
 

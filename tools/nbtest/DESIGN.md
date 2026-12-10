@@ -174,7 +174,8 @@ artifacts outside the notebook. A later file-producing pilot should establish wh
 checking. Keep the numeric policy in `tolerances.json`; do not add a second configuration format until a concrete
 pilot needs one. In-memory results that a notebook never exposes cannot be verified by output comparison.
 
-- **Cell matching:** currently by code-cell order, with source hashes used to label edits; cell ids are only a hint,
+- **Cell matching:** unchanged code cells are anchored by source hash, with edited cells paired by order within
+  gaps; cell ids are only a hint,
   because nbformat assigns random ids when reading the 15 notebooks still in nbformat 4.4. Edited code cells are
   compared and labelled. An edit whose
   results still match may pass with the source change reported; changed results require reference review. New or
