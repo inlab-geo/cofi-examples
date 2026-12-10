@@ -54,6 +54,14 @@ is reported, removing an output is structural, an incomplete progress count is r
 a different progress rate passes, and an invalid PNG is rejected. The repeat xray and
 caber outputs have no differences under the new rules.
 
+Fresh execution in the updated `cofidev` environment revealed 41
+`application/vnd.jupyter.widget-view+json` outputs in the surface-wave tutorial;
+the checked-in copy has none. Each widget view has a generated 32-hex-character
+`model_id`. The comparator now masks that identifier only when comparing this
+MIME type. A focused check using the captured values confirmed that different
+generated IDs compare equal while a changed `version_major` remains a difference.
+The reference retains the original widget JSON.
+
 ## Remaining decisions
 
 Keep uncaught execution errors and timeouts blocking. Merely reaching the last cell is
