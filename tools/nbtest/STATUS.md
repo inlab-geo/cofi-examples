@@ -39,7 +39,11 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   remains. Three figure widths also differed by one original pixel while their
   resized comparison dimensions matched. That one-pixel bounding-box drift is
   now ignored, with pixel RMS still checked; all three figures still exceed the
-  RMS limit. No per-cell opt-out has been added.
+  RMS limit. After the presentation fixes, the repeat has no structural
+  difference but still has 36 text differences at cross-environment `rtol=1e-3`
+  and three figures above the RMS limit. No per-cell opt-out has been added:
+  the variable cells hold most of the algorithm's scientific result, so a
+  narrow external invariant should be defined first.
 - Two `vtem_max` notebooks wrote files during execution: one changed the tracked
   `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
   Copies and SHA-256 evidence are retained in ignored

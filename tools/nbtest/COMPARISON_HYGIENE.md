@@ -98,6 +98,13 @@ compares decoded pixels. A larger original-size change or any resized-size
 change remains structural. All three stochastic figures still exceeded the
 image RMS limit.
 
+After both presentation fixes, the updated-environment slime-mould repeat has
+no structural difference, but still has 36 text differences at the broader
+`rtol=1e-3` tolerance and three figures above the RMS limit. The differences
+span solution, summary and plot cells. Skipping all of them would remove most
+of the algorithm's evidence. A notebook-specific external scientific check
+needs to be defined before any per-cell opt-out is accepted.
+
 ## Remaining decisions
 
 Keep uncaught execution errors and timeouts blocking. Merely reaching the last cell is
