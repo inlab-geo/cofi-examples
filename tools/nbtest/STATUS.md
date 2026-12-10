@@ -80,7 +80,11 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   field still compare. This is provenance evidence, not validation of generated
   artifact contents; it does not cover ignored files, downloads, or files
   outside the notebook folder. Git snapshot failure leaves the fingerprint
-  unknown and retains the existing side-effect warning.
+  unknown and retains the existing side-effect warning. A scratch copy of the
+  real staged notebook also passed `bless` and `compare`: identical outputs
+  passed after only the input hash changed; deliberate output drift reported
+  both a comparison difference and the changed-input note. The repository's
+  active reference was untouched.
 - The only existing reference, reduced-likelihood linear regression, differs
   from this updated `cofidev` run: 43 numeric, two image-RMS, and six text or
   layout differences under cross-environment tolerances. Its reference was
