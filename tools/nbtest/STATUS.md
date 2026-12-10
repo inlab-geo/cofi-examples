@@ -32,7 +32,7 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   remains visible. Raw reference data remains unchanged; notebook-level widget
   state is not compared.
 - A repeat of the seeded slime-mould notebook still changed numerical values
-  and figures beyond the global tolerances. One cell's identical logical stdout
+  and figures beyond the global tolerances. One cell's logical stdout
   was arbitrarily split into four versus six records; comparison now joins
   adjacent ordinary stream chunks on the same channel. A narrow check confirmed
   the false structural difference disappears while the substantive variation
