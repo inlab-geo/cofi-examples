@@ -21,10 +21,12 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   and 15,753 output records parsed; 268 PNG figures decoded. This verifies
   capture and file integrity, not scientific correctness.
 - The freshly executed surface-wave tutorial exposed 41 widget-view JSON outputs
-  absent from its checked-in copy. Their generated 32-hex `model_id` values are
-  now ignored only during widget comparison; widget presence and version remain
-  checked. The rule was verified with captured widget values, including a
-  deliberate version change. Raw reference data remains unchanged.
+  absent from its checked-in copy. All are `Ray tracing` progress displays at
+  0/130. Their generated 32-hex `model_id` values are ignored only when both
+  sides are recognized progress widgets; widget version and progress count
+  remain checked. A deliberate version, count or non-progress widget change
+  remains visible. Raw reference data remains unchanged; notebook-level widget
+  state is not compared.
 - Two `vtem_max` notebooks wrote files during execution: one changed the tracked
   `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
   Copies and SHA-256 evidence are retained in ignored

@@ -57,10 +57,14 @@ caber outputs have no differences under the new rules.
 Fresh execution in the updated `cofidev` environment revealed 41
 `application/vnd.jupyter.widget-view+json` outputs in the surface-wave tutorial;
 the checked-in copy has none. Each widget view has a generated 32-hex-character
-`model_id`. The comparator now masks that identifier only when comparing this
-MIME type. A focused check using the captured values confirmed that different
-generated IDs compare equal while a changed `version_major` remains a difference.
-The reference retains the original widget JSON.
+`model_id`. All 41 are recognized `Ray tracing` progress displays at 0/130.
+The comparator masks the identifier only for recognized progress widgets, and
+compares their label, percent and count exactly while ignoring elapsed time and
+rate. A focused check confirmed that generated IDs compare equal while a changed
+`version_major`, progress count, or non-progress widget ID remains a difference.
+The reference retains the original widget JSON. Widget state held in notebook
+metadata is not compared, so this rule does not assert the value of a general
+interactive widget.
 
 ## Remaining decisions
 
