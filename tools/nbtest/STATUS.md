@@ -32,7 +32,12 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   from this updated `cofidev` run: 43 numeric, two image-RMS, and six text or
   layout differences under cross-environment tolerances. Its reference was
   created from a different, dirty editable cofi checkout. No automatic
-  re-blessing has been performed. The run evidence is saved in ignored
+  re-blessing has been performed. One text difference is substantive: the
+  notebook's `kernel_full` Newton-CG case prints `Success: True` in the
+  reference and `Success: False` in the updated environment, with changed
+  estimates. The printed package versions also changed (NumPy 2.4.2 to 2.5.5,
+  SciPy 1.17.0 to 1.18.1). This requires scientific review even though the
+  notebook executed without an exception. The run evidence is saved in ignored
   `state/full_suite_20261207/`; notebook sources were not edited.
 
 ## Current state
