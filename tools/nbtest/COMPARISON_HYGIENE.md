@@ -91,6 +91,13 @@ to one output; the existing reduced-likelihood comparison still reported the
 same 51 differences. The slime-mould scientific values and figures still vary
 outside global tolerances, so this does not make that notebook stable.
 
+The same repeat changed three figure widths by one original pixel; the
+400-pixel comparison images kept the same dimensions. The comparator now treats
+only a one-pixel original bounding-box change as presentation drift, then still
+compares decoded pixels. A larger original-size change or any resized-size
+change remains structural. All three stochastic figures still exceeded the
+image RMS limit.
+
 ## Remaining decisions
 
 Keep uncaught execution errors and timeouts blocking. Merely reaching the last cell is

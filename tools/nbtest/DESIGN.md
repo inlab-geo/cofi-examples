@@ -193,9 +193,10 @@ pilot needs one. In-memory results that a notebook never exposes cannot be verif
   Further exclusions need concrete runs; broad suppression of stderr or all numbers
   followed by seconds could hide scientific results, including travel times and receiver
   functions.
-- **Figures:** a change of image size is reported as a difference in its own right; images are resized to a common
-  size and compared with RGB root-mean-square pixel difference (RMS on 0–255). The current implementation uses
-  Pillow to decode and resize figures before this comparison.
+- **Figures:** an original image dimension change greater than one pixel is structural. A one-pixel
+  render bounding-box drift is ignored only when the resized comparison images still have matching
+  dimensions; their decoded pixels are compared with RGB root-mean-square difference (RMS on 0–255).
+  Pillow decodes and resizes figures before this comparison.
 - **Tolerances:** fixed defaults, strict when the current environment ID equals the notebook's reference
   environment ID and loose otherwise. Cross-environment differences are reported for review. No environment
   allowlist blocks blessing.

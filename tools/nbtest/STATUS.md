@@ -36,7 +36,10 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   was arbitrarily split into four versus six records; comparison now joins
   adjacent ordinary stream chunks on the same channel. A narrow check confirmed
   the false structural difference disappears while the substantive variation
-  remains. No per-cell opt-out has been added.
+  remains. Three figure widths also differed by one original pixel while their
+  resized comparison dimensions matched. That one-pixel bounding-box drift is
+  now ignored, with pixel RMS still checked; all three figures still exceed the
+  RMS limit. No per-cell opt-out has been added.
 - Two `vtem_max` notebooks wrote files during execution: one changed the tracked
   `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
   Copies and SHA-256 evidence are retained in ignored
