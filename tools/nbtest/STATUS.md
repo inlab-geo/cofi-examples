@@ -15,10 +15,14 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   passed in 12m11s in its checked-in fast mode. Both had no reported side effects
   and their kernels and child workers exited. The remaining Neptune Bayesian
   notebook enables 10,000 and 50,000 MCMC steps; its checked-in output reports
-  nearly two hours of sampling. An isolated full-length run is in progress.
-- For the first 42 successful staged copies, saved hashes, source hashes, execution
-  stamps, and environment IDs matched their run records. All 1,165 code cells
-  and 15,753 output records parsed; 268 PNG figures decoded. This verifies
+  nearly two hours of sampling. Its isolated run was stopped cleanly after
+  141 minutes at the maintainer's direction because reporting every long
+  notebook is unnecessary for constructing validation. It remains unverified,
+  not failed. nbtest recorded exit 130 and shut down the kernel.
+- For the 43 successful staged copies, saved hashes, source hashes, execution
+  stamps, and environment IDs matched their run records. All 1,217 code cells
+  and 15,859 output records parsed; 277 PNG figures decoded. The comparison
+  progress rule reduces the raw records to 1,705 effective records. This verifies
   capture and file integrity, not scientific correctness.
 - The freshly executed surface-wave tutorial exposed 41 widget-view JSON outputs
   absent from its checked-in copy. All are `Ray tracing` progress displays at
@@ -46,6 +50,11 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   SciPy 1.17.0 to 1.18.1). This requires scientific review even though the
   notebook executed without an exception. The run evidence is saved in ignored
   `state/full_suite_20261207/`; notebook sources were not edited.
+- Three saved runs from the older environment printed `Success: True` for
+  `kernel_full`. Two updated-environment runs printed `Success: False` with
+  identical outputs at `rtol=1e-6`, `atol=1e-12` and identical pixels in all
+  eight figures. The actual `./nbtest validate` command returned exit 1 against
+  the old reference; its ignored report is archived in `state/full_suite_20261207/`.
 
 ## Current state
 
