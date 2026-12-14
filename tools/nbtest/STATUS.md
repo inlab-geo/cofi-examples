@@ -28,17 +28,25 @@ Last updated: 2026-12-14. Update this file whenever work is done or a decision i
   excess. The notebook summary reports counts and worst ratios. The old
   reduced-likelihood reference provided a real cross-environment check: 43 numeric
   exceedances (worst 464x allowance) and two images (worst 1.85x RMS limit).
-- **Step 6, layout review:** the four-notebook terminal validation printed 462
-  lines, obscuring its conclusion. `REPORT.md` lists `Exit code: 0` for execution
-  even though validation returned 1, with no separate final validation outcome.
-  A missing reference is currently labelled `changed`. The layout does not yet
-  meet the criterion that a user can identify execution, comparison, reasons and
-  next action at a glance. Next presentation work: distinct execution and
-  comparison summaries, an explicit `no-ref` status, bounded terminal detail
-  with full differences retained in the report, and a final validation exit
-  status. The worst-factor ratio is a measured output-token exceedance, not a
-  scientific quality score; near-zero references and repeated printed values
-  can make it especially large.
+- **Step 6, layout review and correction:** the first four-notebook validation
+  printed 462 terminal lines and reported only execution exit 0 in `REPORT.md`
+  despite validation returning 1. The revised terminal gives each notebook's
+  status, tolerance summary and up to six varied preview differences, then a
+  final `2 pass, 2 changed, 0 no-ref (exit 1)` line. `REPORT.md` retains all 449
+  differences and now names separate execution and validation targets, summaries
+  and exit codes. A missing reference is `no-ref`, not `changed`. The worst-factor
+  ratio remains a measured output-token exceedance, not a scientific quality
+  score; near-zero references and repeated printed values can make it large.
+  The local layout meets this pilot's at-a-glance criteria, while visual image
+  diffs and scientific interpretation of stochastic outputs remain future work.
+- Read-only validation checks passed without rerunning kernels: one matching
+  notebook returned 0; an unreferenced staged notebook returned `no-ref` and 1
+  even with `--advisory`; Neighpy's structural change returned 1 with
+  `--advisory`; a temporary copy of the older reduced-likelihood reference
+  returned `changed` with exit 1 normally and exit 0 under `--advisory` while
+  retaining all 51 differences. `./nbtest report` rebuilt the four-notebook
+  report with execution exit 0 and validation exit 1. The source notebooks and
+  active references were not changed by these checks.
 
 ## Finishing sequence (2026-12-14)
 
