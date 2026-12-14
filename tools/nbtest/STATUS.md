@@ -1,6 +1,56 @@
 # nbtest status
 
-Last updated: 2026-12-10. Update this file whenever work is done or a decision is made.
+Last updated: 2026-12-14. Update this file whenever work is done or a decision is made.
+
+## Linear-regression reference and layout pilot (2026-12-14)
+
+- `cofidev` ran all four original notebooks in `examples/linear_regression` successfully
+  (12m59s total); staged and original hashes, execution stamps and environment IDs
+  matched. Side-effect inspection was available and reported no file changes. The
+  first sandboxed attempt failed to create Jupyter kernel sockets, so the successful
+  run used the authorised unsandboxed execution environment.
+- All four were blessed **locally for this stability experiment** with environment
+  `env-c734cd3312b6` and a 21-file pre-run input fingerprint. The existing
+  reduced-likelihood pointer was replaced locally; its earlier Git version remains
+  recoverable. No reference was committed or pushed, and no original notebook was
+  edited. Reduced-likelihood's Newton-CG output still says `Success: False`; its
+  repeatability does not resolve the earlier scientific concern.
+- `./nbtest validate --run examples/linear_regression` executed all four again in
+  12m39s, then returned exit 1. Standard linear regression and reduced-likelihood
+  passed against their new local references. Neighpy changed in 81 reported places,
+  including 36 numeric and nine image comparisons plus structural differences.
+  Sea-level changed in 368 reported places, including 304 numeric and two image
+  comparisons plus structural differences. These notebooks contain stochastic
+  sampling; do not widen global tolerances or bless the repeat merely to clear
+  their status. Define external scientific invariants for their results first.
+- The comparator now prints each finite numeric difference against its allowed
+  absolute difference and their ratio; images show RMS versus limit, ratio and
+  excess. The notebook summary reports counts and worst ratios. The old
+  reduced-likelihood reference provided a real cross-environment check: 43 numeric
+  exceedances (worst 464x allowance) and two images (worst 1.85x RMS limit).
+- **Step 6, layout review:** the four-notebook terminal validation printed 462
+  lines, obscuring its conclusion. `REPORT.md` lists `Exit code: 0` for execution
+  even though validation returned 1, with no separate final validation outcome.
+  A missing reference is currently labelled `changed`. The layout does not yet
+  meet the criterion that a user can identify execution, comparison, reasons and
+  next action at a glance. Next presentation work: distinct execution and
+  comparison summaries, an explicit `no-ref` status, bounded terminal detail
+  with full differences retained in the report, and a final validation exit
+  status. The worst-factor ratio is a measured output-token exceedance, not a
+  scientific quality score; near-zero references and repeated printed values
+  can make it especially large.
+
+## Finishing sequence (2026-12-14)
+
+1. Finish and review comparison hygiene and blocking cell-error handling.
+2. Clarify terminal execution, comparison and tolerance-distance results.
+3. Close image, dirty-source and input provenance gaps; the input fingerprint
+   code is still uncommitted.
+4. Build reviewed reference coverage, using this four-notebook pilot to identify
+   stochastic cases that need specific scientific checks.
+5. Export versioned results to the separate validation dashboard and trial Ceres.
+6. Review the terminal and report layout against a clear user experience;
+   this pilot found the presentation gaps above.
 
 ## Updated `cofidev` execution audit (2026-12-07 to 2026-12-09)
 
@@ -93,7 +143,7 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   numeric rule would misclassify this stochastic generator. The next artifact
   step is to define specific scientific invariants and decide which files
   warrant an external comparison rule; details are in `COMPARISON_HYGIENE.md`.
-- The only existing reference, reduced-likelihood linear regression, differs
+- The only previously committed reference, reduced-likelihood linear regression, differs
   from this updated `cofidev` run: 43 numeric, two image-RMS, and six text or
   layout differences under cross-environment tolerances. Its reference was
   created from a different, dirty editable cofi checkout. No automatic
@@ -152,8 +202,8 @@ Last updated: 2026-12-10. Update this file whenever work is done or a decision i
   `cofidev`, then validated successfully. Temporary-copy checks confirmed rich-output capture, invalid JPEG
   rejection, override validation, default cross-environment exit 1, explicit advisory exit 0, and structural
   exit 1 even with advisory. The older schema-1 snapshot is retained in Git history and the reference folder.
-- Scientific coverage remains a separate concern: the 39 checked-in notebooks contain 545 saved output records,
-  but four have none and only one notebook currently has a reference. Output comparison does not inspect every
+- Scientific coverage remains a separate concern: the earlier 39-notebook audit found 545 saved output records,
+  but four had none; before the 2026-12-14 local pilot only one notebook had a committed reference. Output comparison does not inspect every
   in-memory result or the contents of generated files. A notebook-local assertion/metric pilot passed two local
   runs, but was reverted at the maintainer's request: validation must not alter example notebooks. The next
   coverage pilot should read an existing file-producing `vtem_max` notebook's artifacts outside the notebook.

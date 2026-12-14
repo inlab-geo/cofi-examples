@@ -130,6 +130,14 @@ case at its default; an omitted `rtol` or `atol` also inherits the default. The 
 reason and configuration hash appear in the terminal and report. Invalid configuration stops validation before
 any `--run` execution. `run` and `bless` do not read the tolerance configuration.
 
+For each aligned number outside tolerance, validation shows the current and reference values, their absolute
+difference, the allowance `atol + rtol * abs(reference)`, and the ratio of difference to allowance. For a PNG,
+it shows measured RGB RMS, the RMS limit, the ratio, and excess on the 0–255 channel scale. Each notebook also
+has a count and worst ratio for numeric and image exceedances. Counts are output comparisons, not independent
+scientific quantities; a value printed in several places can appear several times. Text, output structure and
+unloadable images have no meaningful numeric distance and are reported separately. A large ratio near a zero
+reference should be read with its absolute difference and scientific context, not as a percentage error.
+
 ## Checking scientific results
 
 Output comparison detects changes in what a notebook already displays; it cannot inspect every in-memory result.
