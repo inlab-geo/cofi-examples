@@ -104,10 +104,10 @@ Last updated: 2026-12-14. Update this file whenever work is done or a decision i
   cross-environment comparison before any further path masking.
 - Comparison-hygiene code in `references.py`, the blocking-error setting in
   `runner.py`, and an input fingerprint implementation remain uncommitted for
-  maintainer review. No new reference was blessed. Stochastic cell exceptions
-  need an external scientific invariant first. The existing reduced-likelihood
-  reference's changed Newton-CG success flag needs scientific review before
-  re-blessing.
+  maintainer review. The 2026-12-14 pilot above created local, uncommitted
+  references. Stochastic cell exceptions need an external scientific invariant
+  first. Reduced-likelihood's changed Newton-CG success flag needs scientific
+  review before its new local reference can be accepted.
 - Two `vtem_max` notebooks wrote files during execution: one changed the tracked
   `three_survey_lines_lhs.npy`, and one created `kriging_surrogate_model.pkl`.
   Copies and SHA-256 evidence are retained in ignored
