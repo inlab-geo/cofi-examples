@@ -158,3 +158,28 @@ Before adding an artifact rule, define the scientific invariant for this
 generator and decide which downstream files need exact bytes, array-level
 tolerances or structural checks. These rules can read staged-run artifacts
 externally; the notebook sources need no changes.
+
+## Step 1 review (2026-12-14)
+
+- A scratch notebook with a `raises-exception` tag and an uncaught `ValueError`
+  failed at that cell, did not execute the following cell, wrote a failed staged
+  copy and was refused by reference preflight. A synthetic legacy staged copy
+  stamped `ok` but containing an `error` output was also refused. This confirms
+  that reaching a later cell or an `ok` stamp alone cannot bless an error output.
+- Focused positive and negative controls kept presentation-only object addresses,
+  progress rates and adjacent stream chunk boundaries equivalent, while changed
+  scientific numbers, progress counts, added code cells and stdout/stderr channel
+  changes remained visible.
+- Review found that PNG extraction converted to RGB before comparison, discarding
+  transparency. An alpha-only change could therefore pass. Extraction now retains
+  alpha separately while preserving the original RGB resize path. Comparison
+  checks visible RGB on a white background and alpha, using the larger RMS.
+  Palette PNG transparency is retained. An existing RGB snapshot still compares
+  against an unchanged opaque output. All 33 current linear-regression staged PNGs
+  are opaque; comparison-only validation kept its prior two passes and two
+  stochastic changes. No example notebook or active reference was rewritten.
+- Older RGB snapshots cannot prove what alpha their original outputs had. The
+  known linear-regression pilot outputs are opaque; a historical transparent
+  reference outside that measured set should be re-blessed before interpreting
+  an alpha warning. Absolute cofi warning-path masking and generated artifact
+  content checks still require separate measured evidence and scientific rules.

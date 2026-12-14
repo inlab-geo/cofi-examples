@@ -2,6 +2,27 @@
 
 Last updated: 2026-12-14. Update this file whenever work is done or a decision is made.
 
+## Step 1 comparison and cell-error review (2026-12-14)
+
+- The existing `force_raise_errors=True` runner behavior passed a real scratch
+  kernel test: an uncaught error in a `raises-exception` tagged cell stopped
+  execution, left later cells untouched and made the staged copy unblessable.
+  A forged `ok` stamp with an `error` output was also rejected. The focused
+  normalisation controls retained scientific numbers, progress counts, code-cell
+  additions and stdout/stderr distinctions while removing measured presentation
+  noise.
+- Review found and fixed an alpha-only PNG false pass. Image extraction now
+  retains transparency without changing the RGB resize path used by existing
+  references. Comparison checks displayed RGB plus alpha. An initial RGBA resize
+  approach caused three false image differences in reduced-likelihood regression;
+  it was replaced, and comparison-only validation returned to two passes and two
+  known stochastic changes. All 33 current linear-regression staged PNGs are
+  opaque. The image change is code-only and remains uncommitted for review.
+- Step 1's local behavior is verified; maintainer code review and commit remain.
+  Historical transparent RGB snapshots outside the measured pilot may need
+  re-blessing. Further warning-path masking and generated-file content checks
+  remain evidence-dependent work, not generic exclusions.
+
 ## Read-only repository status (2026-12-14)
 
 - Added `./nbtest status` and bare `./nbtest` as an immediate health view. It discovers notebooks in scope,
