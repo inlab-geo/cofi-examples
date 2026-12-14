@@ -2,6 +2,21 @@
 
 Last updated: 2026-12-14. Update this file whenever work is done or a decision is made.
 
+## Read-only repository status (2026-12-14)
+
+- Added `./nbtest status` and bare `./nbtest` as an immediate health view. It discovers notebooks in scope,
+  counts latest-run execution and comparison outcomes separately, counts active/missing/stale/invalid reference
+  pointers, and lists notebooks with known issues. It runs on host Python even if image mode is selected and
+  writes no state or report. Whole-suite results require both saved scopes to cover every discovered notebook.
+- On this worktree's four-notebook linear-regression pilot the view reports 44 discovered, four completed in
+  the latest targeted run, two matching and two changed comparisons, four active local reference pointers and
+  40 without references. Its whole-suite verdict is unavailable. The four reference pointers remain local
+  experimental results; the two changed stochastic examples need scientific checks before blessing again.
+- “Known review warnings” counts notebooks with recorded reference provenance warnings, tracked side effects
+  or unavailable side-effect inspection. It does not classify notebook stderr. Status checks reference pointers,
+  source hashes and snapshot folder presence; `validate` remains responsible for full snapshot integrity and
+  output comparison. Longitudinal status and Ceres scheduling remain in the separate validation-system work.
+
 ## Linear-regression reference and layout pilot (2026-12-14)
 
 - `cofidev` ran all four original notebooks in `examples/linear_regression` successfully

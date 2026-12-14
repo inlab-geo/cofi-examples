@@ -9,6 +9,23 @@ The design and development record live in [`DESIGN.md`](DESIGN.md) and [`STATUS.
 The first repeated-run measurements and current numeric tolerance choices are in
 [`TOLERANCE_CALIBRATION.md`](TOLERANCE_CALIBRATION.md).
 
+## Check repository status
+
+Run `./nbtest status` or simply `./nbtest` from the repository root. This read-only view discovers every
+notebook in nbtest's scope and shows the **latest** execution and comparison separately. It reports completed
+notebooks, failures, timeouts, skipped and pending notebooks; comparison matches, changes and missing references;
+active reference pointers, absent or stale references; and notebooks with known review warnings. It lists paths
+needing review. A targeted run is labelled as such; notebooks outside it are counted as not selected or not
+compared, never silently counted as passes. A whole-suite verdict appears only when both the latest execution
+and comparison cover every discovered notebook.
+
+“Blessed” here means an active `reference.json` pointer for the current notebook source in this checkout. The
+status command checks its version, snapshot folder and source hash; `validate` verifies the complete snapshot
+digest and outputs. Known review warnings include reference provenance warnings, tracked file side effects and
+unavailable side-effect inspection. Notebook stderr is not classified into a warning count, and an execution
+without a cell error does not establish scientific correctness. The status command runs with host Python's
+standard library, even when image mode is selected, and does not start Apptainer or rewrite saved state.
+
 ## Choose an environment
 
 ```console
@@ -25,7 +42,8 @@ in noninteractive use it fails clearly if no image is saved. The choice is store
 `tools/nbtest/.local.json`. `env --diff` reports that no reference environments exist until at least one
 notebook has been blessed.
 
-Image mode requires Apptainer. The launcher uses the host Python standard library only to read mode settings;
+Image mode requires Apptainer for execution and comparison. The launcher uses the host Python standard library
+for mode settings and the read-only status view;
 execution and environment collection use the image's `python3`. It runs with `--cleanenv` and private empty
 Python user-base, IPython and Jupyter configuration directories. On Fedora, redirecting `PYTHONUSERBASE` keeps
 image packages in `/usr/local` visible while excluding the bound host user's `~/.local`. The image may keep
