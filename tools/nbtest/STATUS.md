@@ -16,6 +16,12 @@ Last updated: 2026-12-14. Update this file whenever work is done or a decision i
   or unavailable side-effect inspection. It does not classify notebook stderr. Status checks reference pointers,
   source hashes and snapshot folder presence; `validate` remains responsible for full snapshot integrity and
   output comparison. Longitudinal status and Ceres scheduling remain in the separate validation-system work.
+- Saved outputs are now checked against their source and staged file hashes. New validation results record the
+  active reference pointer hash; status flags comparisons after that pointer or `tolerances.json` changes, or
+  when an older comparison lacks a recorded pointer hash. A comparison-only `validate` refreshed the existing
+  four-notebook pilot without rerunning kernels: two pass, two remain changed, and all four saved outputs and
+  comparison contexts are current. Synthetic checks confirmed that staged edits, source edits, pointer changes
+  and tolerance changes are shown as stale or needing recheck.
 
 ## Linear-regression reference and layout pilot (2026-12-14)
 

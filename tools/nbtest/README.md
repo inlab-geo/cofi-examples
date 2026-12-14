@@ -25,6 +25,10 @@ digest and outputs. Known review warnings include reference provenance warnings,
 unavailable side-effect inspection. Notebook stderr is not classified into a warning count, and an execution
 without a cell error does not establish scientific correctness. The status command runs with host Python's
 standard library, even when image mode is selected, and does not start Apptainer or rewrite saved state.
+It also checks that saved staged outputs still match their source and recorded hashes. Each validation records
+the reference pointer it used; if that pointer or `tolerances.json` changes, status says the comparison needs
+rechecking. Run `./nbtest validate <target>` to refresh it from existing staged outputs without starting kernels.
+Results saved before reference identity was recorded are marked as needing recheck once.
 
 ## Choose an environment
 
