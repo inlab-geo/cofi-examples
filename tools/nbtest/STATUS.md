@@ -22,6 +22,9 @@ Last updated: 2026-12-14. Update this file whenever work is done or a decision i
   four-notebook pilot without rerunning kernels: two pass, two remain changed, and all four saved outputs and
   comparison contexts are current. Synthetic checks confirmed that staged edits, source edits, pointer changes
   and tolerance changes are shown as stale or needing recheck.
+- The latest comparison now records its own UTC completion time and duration in state and `REPORT.md`, separate
+  from the earlier execution. The read-only four-notebook comparison took about one second; the previous run
+  took 12m39s. These distinct times appear in `./nbtest status`.
 
 ## Linear-regression reference and layout pilot (2026-12-14)
 

@@ -29,6 +29,8 @@ It also checks that saved staged outputs still match their source and recorded h
 the reference pointer it used; if that pointer or `tolerances.json` changes, status says the comparison needs
 rechecking. Run `./nbtest validate <target>` to refresh it from existing staged outputs without starting kernels.
 Results saved before reference identity was recorded are marked as needing recheck once.
+The latest execution and comparison show separate completion times and durations; a comparison-only refresh
+does not change the recorded execution time.
 
 ## Choose an environment
 
