@@ -55,6 +55,10 @@ Python user-base, IPython and Jupyter configuration directories. On Fedora, redi
 image packages in `/usr/local` visible while excluding the bound host user's `~/.local`. The image may keep
 its own `PYTHONPATH` (for example, for pygimli). The temporary configuration directories are removed when
 the command exits. Run `./nbtest` from the repository root.
+The host hashes the selected SIF and caches its SHA-256 in ignored `.local.json` until its file identity
+changes. Image runs record that hash in the environment, staged copy and local state. Image blessing checks
+that the selected SIF still has the same bytes; an older image run without this provenance must be rerun.
+The SIF hash is evidence about the exact image and does not change the package-based environment ID.
 
 ## Run notebooks
 
@@ -121,6 +125,9 @@ successful staged copy, the unchanged original, matching hashes and the recorded
 per-notebook `reference.json` records provenance and whether Git side-effect inspection was available. Missing
 inspection produces a warning in the terminal, report and reference metadata, but does not block blessing.
 An editable cofi checkout with uncommitted or untracked files also produces a review warning.
+Its environment record identifies the imported package directory, lists up to 20 changed files and stores a
+digest of its tracked diff and untracked file contents. Dirty-source references are labelled development
+references. Unrelated files outside the imported package do not mark it dirty.
 It points to a complete, immutable `snapshots/<sha256>/` folder; an interrupted blessing leaves the previous
 reference active. Pillow is required for `bless` and `validate`, but ordinary `run` does not import it.
 `validate` checks output structure, numeric text, every rich-output MIME type and whether figures load before

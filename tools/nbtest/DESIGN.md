@@ -61,8 +61,9 @@ For an optional image comparison, use `./nbtest mode image ~/images/inlab.sif` f
   instructions.
 - Every command prints a banner, e.g. `nbtest mode: image (/path/inlab.sif)` or
   `nbtest mode: local (Python 3.14.10, cofi 0.2.12)`.
-- When blessing in image mode, nbtest records the `.sif` name and sha256 (computed at bless time only) in the
-  environment document; it does not care how the image was built. Building images is outside nbtest.
+- The host hashes the selected `.sif` before image commands and caches the digest in ignored `.local.json` until
+  its path or file identity changes. A run records that hash in environment, state and staged metadata. Blessing
+  requires the selected image's current hash to match the run. Image construction remains outside nbtest.
 - The shell wrapper handles `apptainer exec`; a host Python standard-library helper reads and writes the
   versioned `.local.json` setting. Notebook execution and environment collection use the image's Python and
   packages, regardless of the host's scientific Python environment.
@@ -135,10 +136,10 @@ Written for every run (`tools/nbtest/state/environment.json`, local) and committ
 
 - Python version and interpreter path; OS release, kernel, architecture, CPU
 - effective Python user-site setting, user base and user-site path (diagnostic; excluded from the stable ID)
-- container: Apptainer or not, `.sif` path, sha256 (bless time only)
+- container: Apptainer or not, `.sif` path and SHA-256 at execution
 - every installed distribution with version; for git installs the commit from `direct_url.json`
-  (`vcs_info.commit_id`); for editable/local installs the live `git rev-parse HEAD` and dirty flag of the source
-  (dist-info metadata can be stale for editable installs — observed with cofi)
+  (`vcs_info.commit_id`); for editable cofi, the live Git commit, dirty flag, changed paths and dirty-content
+  digest scoped to the imported package (dist-info metadata can be stale for editable installs)
 - BLAS/LAPACK backend and thread counts in effect (`threadpoolctl` if available); relevant env vars
 - matplotlib version, backend, FreeType version, default font
 - cofi-examples commit + dirty flag; cofi version
@@ -146,10 +147,10 @@ Written for every run (`tools/nbtest/state/environment.json`, local) and committ
 
 The **environment ID** is a hash over what can change a notebook's numbers or figures while the notebook itself is
 unchanged: Python implementation and version; OS family and CPU architecture; every installed distribution and
-version; cofi's version, VCS commit and source commit/dirty flag; BLAS/LAPACK libraries, versions, runtime CPU
+version; cofi's version, VCS commit and source commit/dirty flag plus dirty-content digest when applicable; BLAS/LAPACK libraries, versions, runtime CPU
 kernel and thread counts in effect; matplotlib and FreeType versions. It excludes the cofi-examples commit and dirty
 flag (the code under test, not the environment), paths, host names, the host kernel release (inside a container it
-is the host's), CPU count, mode, image path and the matplotlib backend of nbtest's own process (the kernel always
+is the host's), CPU count, mode, image path, SIF SHA-256 and the matplotlib backend of nbtest's own process (the kernel always
 uses the inline backend). The same environment must keep the same ID across commits, notebook edits and shell
 variables such as `MPLBACKEND`.
 
@@ -394,3 +395,4 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Separate validation presentation (2026-12-14) | A four-notebook repeat executed successfully but two comparisons failed and printed 462 terminal lines. Keep the run's execution outcome distinct from the validation outcome, give absent references a `no-ref` status, show a bounded and varied terminal preview, and retain every difference in `REPORT.md`. An advisory exit 0 never turns a `changed` status into `pass`; missing references and structural changes still fail. |
 | Read-only repository status (2026-12-14) | Bare `./nbtest` and `status` show discovered notebook count, separate latest execution and comparison scope, outcomes, dates, durations, active reference pointers and known review warnings. Compute from existing state and references; do not duplicate status or call targeted runs a whole-suite pass. Hash source and staged files for saved results. Each new comparison records its completion time, duration and active reference pointer hash; it already records the tolerance config hash. Status marks missing or changed context as needing recheck. Full snapshot verification remains in `validate`; stderr warning classification and longitudinal health belong to later work. |
 | PNG transparency check (2026-12-14) | Keep the existing RGB downsampling behavior so opaque references remain comparable, but preserve alpha and compare it separately from white-backed visible RGB. An alpha-only change must be reported; no universal threshold change or notebook edit is needed. Older RGB snapshots have no historical alpha evidence and may require re-blessing if their original output was transparent. |
+| Image and editable-source provenance (2026-12-14) | Cache a host-computed SIF SHA-256 by path and file identity and pass it into the image; save it with the run and refuse image blessing if the selected SIF differs. Scope editable cofi Git state to the imported package and include a digest of tracked changes and nonignored untracked files in the environment ID only when dirty. Label dirty references as development. Keep local blessing available with provenance warnings where Git state is unavailable. |

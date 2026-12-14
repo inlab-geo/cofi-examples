@@ -2,6 +2,26 @@
 
 Last updated: 2026-12-14. Update this file whenever work is done or a decision is made.
 
+## Step 3 provenance implementation (2026-12-14; local acceptance)
+
+- The existing input fingerprint was audited: it ignores notebook bytes, changes when a visible data file changes,
+  and the four linear-regression run records match their local reference metadata. It remains a pre-run folder
+  fingerprint, not a check of generated artifact contents or ignored/downloaded inputs.
+- The host image helper now hashes a selected SIF and caches the result in ignored `.local.json` by resolved
+  path, size, nanosecond modification/change times, inode and device. The wrapper forwards the digest to the
+  image. Run environment, state and staged metadata retain it; image blessing refuses changed bytes or older
+  image runs without a recorded hash. The SIF hash remains outside the environment ID. Fake-image cache,
+  wrapper forwarding, stable-ID and blessing refusal/acceptance checks passed. A real Ceres SIF run and bless
+  remain the image acceptance gate; no image was built or changed here.
+- Editable cofi provenance now scopes Git inspection to the imported package directory. It records the current
+  commit, up to 20 changed paths, their total count and a digest of the tracked diff plus nonignored untracked
+  file contents. The digest enters the environment ID only when dirty. A temporary Git-repo check confirmed
+  unrelated notes do not mark the package dirty, while source edits and untracked content changes change the
+  digest. Dirty blessings are labelled development references and refuse an old dirty environment document
+  without a digest. The current clean `cofidev` keeps its prior environment ID `env-c734cd3312b6`.
+- A comparison-only linear-regression check remained two pass and two known stochastic changes, with no
+  notebook source or reference rewrite. Code remains uncommitted pending maintainer review.
+
 ## Step 1 comparison and cell-error review (2026-12-14)
 
 - The existing `force_raise_errors=True` runner behavior passed a real scratch
