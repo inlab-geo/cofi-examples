@@ -8,14 +8,15 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   `nonlinear_curve_fitting.ipynb` completed cleanly, with matching source/staged hashes, 11 decoded PNG outputs
   between them, no cell errors and no detected side effects. All three were blessed locally, then each rerun
   and validated at the same-environment numeric limits; each passed with zero differences. These are
-  experimental reference files awaiting review, not pushed baselines. The two known stochastic
-  linear-regression notebooks remain changed; no blanket tolerance was widened. This expands active pointers
-  in the local checkout to seven of 44 notebooks, while upstream still has only the previously committed
-  reduced-likelihood reference.
+  reference candidates committed on `nbtest` as `89ab731` with full local environment provenance for maintainer
+  review; they are not merged into `main`. The two known stochastic linear-regression notebooks remain changed;
+  no blanket tolerance was widened. This expands active pointers in the checkout to seven of 44 notebooks:
+  four tracked on this branch, and three other linear-regression pointers plus a modified reduced-likelihood
+  pointer still local and uncommitted.
 - The UX review found that active local pointers looked fully blessed despite uncommitted files. `status` now
   separately counts Git-local reference changes and lists affected notebooks as awaiting review. In this
-  checkout it reports seven active pointers, seven with local changes and 37 missing; the latest targeted runs
-  and comparisons passed, but whole-suite health remains unavailable. Git inspection is explicitly
+  checkout it reports seven active pointers, four with local changes and 37 missing; the latest targeted runs
+  passed, but whole-suite health remains unavailable. Git inspection is explicitly
   unknown in a ZIP checkout or when Git cannot inspect the repository.
 - `status --json` provides a schema-1, read-only machine handoff from the same assessment as the terminal
   dashboard: checkout commit, generated time, latest run and comparison counts, reference coverage, per-notebook
