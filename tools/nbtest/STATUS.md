@@ -21,6 +21,11 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   dashboard: checkout commit, generated time, latest run and comparison counts, reference coverage, per-notebook
   outcomes and review reasons. It can be captured by the separate validation system later. No files or workflow
   in that repository were changed, and the Ceres image acceptance remains pending.
+- A comparison-only pass across all seven locally active pointers returned five matches and two changed
+  stochastic linear-regression notebooks (Neighpy: 81 differences; sea level: 368). It took about one second,
+  displayed a bounded preview, kept full differences in `REPORT.md`, and returned exit 1 as expected. The
+  dashboard now shows one notebook in the latest execution, seven in the latest comparison, seven current
+  saved outputs and no whole-suite verdict. No notebook was rerun or reference changed by this comparison.
 
 ## Current handoff (2026-12-16)
 
