@@ -7,8 +7,8 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
 - Top-level `./nbtest --help` and `-h` now show a width-aware command grid covering status, mode, environment,
   execution, validation, blessing and reports, plus the main options and target syntax. The list includes the
   launcher's `mode` command; per-command argparse help remains unchanged. Checked at default and 70-column
-  widths without loading notebook execution packages. The help implementation is local and uncommitted pending
-  code review; Ceres acceptance is unrelated and still pending.
+  widths without loading notebook execution packages. The implementation is committed as `ec69d29`;
+  Ceres acceptance is unrelated and still pending.
 
 ## Local coverage and dashboard handoff (2026-12-16)
 
