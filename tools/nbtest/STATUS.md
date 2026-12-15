@@ -1,6 +1,19 @@
 # nbtest status
 
-Last updated: 2026-12-14. Update this file whenever work is done or a decision is made.
+Last updated: 2026-12-16. Update this file whenever work is done or a decision is made.
+
+## Current handoff (2026-12-16)
+
+- Comparison hygiene, blocking cell-error handling, read-only status, terminal summaries and provenance
+  changes are committed as `7d38519`. The design clarification is committed as `30f305f`. Local syntax,
+  compilation, comparison-only linear-regression and focused provenance checks passed.
+- The four linear-regression reference pointers and snapshots in this worktree are experimental and remain
+  uncommitted. Two repeated stochastic notebooks still differ; they need notebook-specific scientific checks
+  before their reference changes are accepted. No original notebook was edited by this work.
+- The remaining Step 3 gate is an image-mode run and bless check in the separate Ceres `nbtest` worktree using
+  the existing Fedora SIF. The SIF will not be rebuilt for this gate. Afterward, review reference coverage and
+  the downstream validation dashboard handoff separately.
+- Earlier dated sections below record findings at the time; references to code being uncommitted are historical.
 
 ## Step 3 provenance implementation (2026-12-14; local acceptance)
 
@@ -20,7 +33,7 @@ Last updated: 2026-12-14. Update this file whenever work is done or a decision i
   digest. Dirty blessings are labelled development references and refuse an old dirty environment document
   without a digest. The current clean `cofidev` keeps its prior environment ID `env-c734cd3312b6`.
 - A comparison-only linear-regression check remained two pass and two known stochastic changes, with no
-  notebook source or reference rewrite. Code remains uncommitted pending maintainer review.
+  notebook source or reference rewrite. The code was subsequently committed as `7d38519`.
 
 ## Step 1 comparison and cell-error review (2026-12-14)
 
@@ -37,8 +50,8 @@ Last updated: 2026-12-14. Update this file whenever work is done or a decision i
   approach caused three false image differences in reduced-likelihood regression;
   it was replaced, and comparison-only validation returned to two passes and two
   known stochastic changes. All 33 current linear-regression staged PNGs are
-  opaque. The image change is code-only and remains uncommitted for review.
-- Step 1's local behavior is verified; maintainer code review and commit remain.
+  opaque. The image change was subsequently committed as part of `7d38519`.
+- Step 1's local behavior is verified; the code was committed as part of `7d38519`.
   Historical transparent RGB snapshots outside the measured pilot may need
   re-blessing. Further warning-path masking and generated-file content checks
   remain evidence-dependent work, not generic exclusions.
@@ -113,17 +126,16 @@ Last updated: 2026-12-14. Update this file whenever work is done or a decision i
   report with execution exit 0 and validation exit 1. The source notebooks and
   active references were not changed by these checks.
 
-## Finishing sequence (2026-12-14)
+## Finishing sequence (revised 2026-12-16)
 
-1. Finish and review comparison hygiene and blocking cell-error handling.
-2. Clarify terminal execution, comparison and tolerance-distance results.
-3. Close image, dirty-source and input provenance gaps; the input fingerprint
-   code is still uncommitted.
-4. Build reviewed reference coverage, using this four-notebook pilot to identify
+1. Comparison hygiene and blocking cell-error handling are implemented and locally checked.
+2. Terminal execution, comparison and tolerance-distance results are implemented and locally checked.
+3. Image, dirty-source and input provenance are implemented and locally checked; run the Ceres image gate.
+4. Build reviewed reference coverage, using the four-notebook pilot to identify
    stochastic cases that need specific scientific checks.
-5. Export versioned results to the separate validation dashboard and trial Ceres.
-6. Review the terminal and report layout against a clear user experience;
-   this pilot found the presentation gaps above.
+5. Export versioned results to the separate validation dashboard after Ceres acceptance.
+6. The terminal and report layout pilot found presentation gaps, which were corrected; revisit with wider
+   reference coverage.
 
 ## Updated `cofidev` execution audit (2026-12-07 to 2026-12-09)
 
