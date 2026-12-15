@@ -9,6 +9,23 @@ from cofi_nbtest.fileio import atomic_write_text
 REPORT_RELATIVE = Path("tools") / "nbtest" / "REPORT.md"
 
 
+def format_exceedance(severity: Dict[str, Dict[str, Any]]) -> str:
+    """Summarise measured limit exceedances without conflating text or structure changes."""
+    parts = []
+    for kind, label in (("number", "numbers"), ("image", "images")):
+        item = severity.get(kind, {})
+        count = item.get("count", 0)
+        if not count:
+            continue
+        worst = item.get("worst_factor")
+        detail = f"worst {worst:.3g}x limit" if worst is not None else "distance unavailable"
+        missing = item.get("unquantified", 0)
+        if missing and worst is not None:
+            detail += f"; {missing} without a finite factor"
+        parts.append(f"{count} {label} ({detail})")
+    return "; ".join(parts)
+
+
 def _escape(value: Any) -> str:
     return " ".join(str(value or "").split()).replace("|", "\\|")
 
@@ -57,9 +74,9 @@ def render_report(root: Path, state: Dict[str, Any]) -> str:
         f"- Started: {_escape(run.get('started'))}",
         f"- Finished: {_escape(run.get('finished')) or '—'}",
         f"- Timeout: {run.get('timeout_s')} s per notebook",
-        f"- Exit code: {run.get('exit_code') if run.get('exit_code') is not None else '—'}",
+        f"- Execution exit code: {run.get('exit_code') if run.get('exit_code') is not None else '—'}",
         f"- Targets: {', '.join(f'`{_escape(target)}`' for target in run.get('targets', []))}",
-        f"- Summary: {summary or 'no notebooks'}",
+        f"- Execution summary: {summary or 'no notebooks'}",
         "",
         "## Notebooks",
         "",
@@ -106,13 +123,31 @@ def render_report(root: Path, state: Dict[str, Any]) -> str:
             lines.append(f"- **REVIEW:** {_escape(warning)}")
     validation = run.get("validation", {})
     if validation:
-        lines.extend(["", "## Validation", ""])
+        counts = Counter(result.get("status") for result in validation.values())
+        validation_summary = ", ".join(
+            f"{counts[name]} {name}" for name in ("pass", "changed", "no-ref")
+        )
+        validation_exit = run.get("validation_exit_code")
+        lines.extend([
+            "", "## Validation", "",
+            f"- Validation targets: {', '.join(f'`{_escape(target)}`' for target in run.get('validation_targets', validation))}",
+            f"- Validation summary: {validation_summary}",
+            f"- Validation exit code: {validation_exit if validation_exit is not None else '—'}",
+            f"- Validation finished: {_escape(run.get('validation_finished')) or '—'}",
+            f"- Validation duration: {_duration(run.get('validation_duration_s')) or '—'}",
+            "",
+        ])
         for path, result in validation.items():
             match = result.get("environment_match")
             context = "no reference" if match is None else (
                 "same environment" if match else "different environment"
             )
-            note = f" ({context}{'; advisory' if result.get('advisory') else ''})"
+            qualifiers = [context]
+            if result.get("structural") and result.get("status") == "changed":
+                qualifiers.append("structure changed")
+            if result.get("advisory"):
+                qualifiers.append("advisory")
+            note = f" ({'; '.join(qualifiers)})"
             lines.append(f"- `{_escape(path)}`: **{_escape(result.get('status'))}**{note}")
             numeric = result.get("numeric_tolerance")
             if numeric:
@@ -123,6 +158,9 @@ def render_report(root: Path, state: Dict[str, Any]) -> str:
                 )
                 if numeric.get("reason"):
                     lines.append(f"  - Override reason: {_escape(numeric['reason'])}")
+            severity = format_exceedance(result.get("severity", {}))
+            if severity:
+                lines.append(f"  - Outside tolerance: {_escape(severity)}")
             for difference in result.get("differences", []):
                 lines.append(f"  - {_escape(difference)}")
             for change in result.get("source_changes", []):

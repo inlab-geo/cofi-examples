@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib.metadata
+import importlib.util
 import json
 import os
 import platform
@@ -53,6 +54,16 @@ def _run_git(path: Path, *args: str) -> Optional[str]:
     return completed.stdout.strip()
 
 
+def _run_git_bytes(path: Path, *args: str) -> Optional[bytes]:
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(path), *args], check=True, capture_output=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return completed.stdout
+
+
 def _git_provenance(path: Path) -> Dict[str, Any]:
     commit = _run_git(path, "rev-parse", "HEAD")
     dirty_output = _run_git(path, "status", "--porcelain")
@@ -61,6 +72,66 @@ def _git_provenance(path: Path) -> Dict[str, Any]:
         "commit": commit,
         "dirty": None if dirty_output is None else bool(dirty_output),
     }
+
+
+def _scoped_source_git(source: Path, package_dir: Path) -> Dict[str, Any]:
+    """Fingerprint only the imported cofi package in an editable checkout."""
+    scope = package_dir.resolve().relative_to(source.resolve()).as_posix()
+    commit = _run_git(source, "rev-parse", "HEAD")
+    status = _run_git_bytes(source, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", scope)
+    result: Dict[str, Any] = {
+        "path": str(source.resolve()),
+        "scope": scope,
+        "commit": commit,
+        "dirty": None if status is None else bool(status),
+        "dirty_files": [],
+        "dirty_file_count": 0,
+        "dirty_digest": None,
+    }
+    if status is None or commit is None:
+        return result
+    entries = [item for item in status.split(b"\0") if item]
+    names = set()
+    index = 0
+    while index < len(entries):
+        item = entries[index]
+        if len(item) >= 4:
+            names.add(item[3:].decode("utf-8", errors="surrogateescape"))
+            if b"R" in item[:2] or b"C" in item[:2]:
+                index += 1
+                if index < len(entries):
+                    names.add(entries[index].decode("utf-8", errors="surrogateescape"))
+        index += 1
+    names = sorted(names)
+    result["dirty_files"] = names[:20]
+    result["dirty_file_count"] = len(names)
+    if not status:
+        return result
+    diff = _run_git_bytes(source, "diff", "HEAD", "--binary", "--", scope)
+    untracked = _run_git_bytes(source, "ls-files", "-z", "--others", "--exclude-standard", "--", scope)
+    if diff is None or untracked is None:
+        raise RuntimeContextError("cannot fingerprint dirty editable cofi source")
+    digest = hashlib.sha256(b"nbtest-dirty-cofi-v1\0")
+    digest.update(diff)
+    digest.update(b"\0")
+    for raw_path in sorted(item for item in untracked.split(b"\0") if item):
+        path = source / raw_path.decode("utf-8", errors="surrogateescape")
+        try:
+            file_hash = hashlib.sha256()
+            if path.is_symlink():
+                file_hash.update(os.readlink(path).encode("utf-8", errors="surrogateescape"))
+            else:
+                with path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        file_hash.update(chunk)
+        except OSError as exc:
+            raise RuntimeContextError(f"cannot fingerprint dirty cofi file {path}: {exc}") from None
+        digest.update(raw_path)
+        digest.update(b"\0")
+        digest.update(file_hash.digest())
+        digest.update(b"\0")
+    result["dirty_digest"] = digest.hexdigest()
+    return result
 
 
 def _canonical_name(name: str) -> str:
@@ -145,7 +216,12 @@ def _cofi_provenance() -> Dict[str, Any]:
         source = Path(unquote(parsed.path))
         if source.exists():
             result["source_path"] = str(source.resolve())
-            result["source_git"] = _git_provenance(source)
+            if dir_info.get("editable"):
+                spec = importlib.util.find_spec("cofi")
+                origin = Path(spec.origin).resolve() if spec is not None and spec.origin else None
+                if origin is None or not origin.is_relative_to(source.resolve()):
+                    raise RuntimeContextError("cannot locate the imported cofi package within its editable source")
+                result["source_git"] = _scoped_source_git(source, origin.parent)
     return result
 
 
@@ -270,6 +346,12 @@ def _stable_cofi(cofi: Dict[str, Any]) -> Dict[str, Any]:
     vcs_info = vcs_info if isinstance(vcs_info, dict) else {}
     source_git = cofi.get("source_git")
     source_git = source_git if isinstance(source_git, dict) else {}
+    source_stable = {
+        "commit": source_git.get("commit"),
+        "dirty": source_git.get("dirty"),
+    }
+    if source_git.get("dirty") is True:
+        source_stable["dirty_digest"] = source_git.get("dirty_digest")
     return {
         "version": cofi.get("version"),
         "editable": installation.get("editable"),
@@ -277,10 +359,7 @@ def _stable_cofi(cofi: Dict[str, Any]) -> Dict[str, Any]:
             key: vcs_info.get(key)
             for key in ("vcs", "commit_id")
         },
-        "source_git": {
-            "commit": source_git.get("commit"),
-            "dirty": source_git.get("dirty"),
-        },
+        "source_git": source_stable,
     }
 
 
@@ -318,8 +397,11 @@ def collect_runtime_context(root: Path) -> RuntimeContext:
     if mode not in {"local", "image"}:
         raise RuntimeContextError(f"invalid NBTEST_MODE {mode!r}; expected 'local' or 'image'")
     image_path = os.environ.get("NBTEST_IMAGE_PATH") if mode == "image" else None
+    image_sha256 = os.environ.get("NBTEST_IMAGE_SHA256") if mode == "image" else None
     if mode == "image" and not image_path:
         raise RuntimeContextError("NBTEST_MODE=image requires NBTEST_IMAGE_PATH")
+    if mode == "image" and not (isinstance(image_sha256, str) and re.fullmatch(r"[0-9a-f]{64}", image_sha256)):
+        raise RuntimeContextError("NBTEST_MODE=image requires a SIF SHA-256 from the ./nbtest wrapper")
 
     uname = platform.uname()
     matplotlib_info = _matplotlib()
@@ -348,6 +430,7 @@ def collect_runtime_context(root: Path) -> RuntimeContext:
         "container": {
             "is_apptainer": bool(os.environ.get("APPTAINER_CONTAINER")),
             "image_path": image_path,
+            "sif_sha256": image_sha256,
             "apptainer_container": os.environ.get("APPTAINER_CONTAINER"),
             "apptainer_name": os.environ.get("APPTAINER_NAME"),
         },

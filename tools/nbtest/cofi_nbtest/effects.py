@@ -4,7 +4,7 @@ import hashlib
 import os
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 
 class EffectsError(Exception):
@@ -87,4 +87,16 @@ def compare_snapshots(
             {"path": relative, "kind": kind, "tracked": bool(item.get("tracked"))}
         )
     return effects
+
+
+def input_fingerprint(snapshot: Dict[str, Dict[str, Any]]) -> Tuple[str, int]:
+    """Fingerprint non-notebook files visible before a notebook executes."""
+    digest = hashlib.sha256(b"nbtest-inputs-v1\0")
+    paths = sorted(path for path in snapshot if Path(path).suffix != ".ipynb")
+    for path in paths:
+        digest.update(path.encode("utf-8", errors="surrogateescape"))
+        digest.update(b"\0")
+        digest.update(bytes.fromhex(snapshot[path]["digest"]))
+        digest.update(b"\0")
+    return digest.hexdigest(), len(paths)
 

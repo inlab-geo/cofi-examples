@@ -50,6 +50,36 @@ def _one_line(text: Optional[str], limit: int = 160) -> str:
     return line if len(line) <= limit else line[: limit - 1] + "…"
 
 
+def _preview_differences(differences: List[str], limit: int = 6) -> List[str]:
+    """Show varied reasons in the terminal; REPORT.md retains their original order."""
+    def category(item: str) -> str:
+        if any(marker in item for marker in (
+            "output count", "output type changed", "MIME types changed", "image dimensions",
+            "comparison image size", "code cell count", "code cell added", "code cell removed",
+        )):
+            return "structure"
+        if "image RMS" in item or "image cannot be loaded" in item:
+            return "image"
+        if ": number " in item:
+            return "number"
+        if "input files changed" in item:
+            return "input"
+        return "other"
+
+    picked: List[int] = []
+    for kind in ("structure", "image", "number", "input", "other"):
+        for index, item in enumerate(differences):
+            if index not in picked and category(item) == kind:
+                picked.append(index)
+                break
+    for index in range(len(differences)):
+        if len(picked) >= limit:
+            break
+        if index not in picked:
+            picked.append(index)
+    return [differences[index] for index in picked[:limit]]
+
+
 def _persist(state: Dict[str, Any]) -> None:
     from cofi_nbtest.report import write_report
     from cofi_nbtest.state import save_state
@@ -73,7 +103,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 def _cmd_run_in_environment(args: argparse.Namespace) -> int:
     from cofi_nbtest.discover import TargetError, resolve_targets, staged_path
-    from cofi_nbtest.effects import EffectsError, compare_snapshots, snapshot_folder
+    from cofi_nbtest.effects import EffectsError, compare_snapshots, input_fingerprint, snapshot_folder
     from cofi_nbtest.environment import RuntimeContextError, collect_runtime_context, write_environment
     from cofi_nbtest.kernel import private_kernel
     from cofi_nbtest.runner import Interrupted, run_notebook
@@ -146,6 +176,7 @@ def _cmd_run_in_environment(args: argparse.Namespace) -> int:
                     before = None
                     record_side_effects_unavailable(state, ROOT, nb)
                     print(f"nbtest: side effects unavailable for {rel}: {exc}", file=sys.stderr)
+                inputs = input_fingerprint(before) if before is not None else None
                 tag = " (prerequisite)" if nb in prerequisites else ""
                 print(f"[{i:>{width}}/{len(notebooks)}] {rel}{tag} ...", end="", flush=True)
 
@@ -164,6 +195,7 @@ def _cmd_run_in_environment(args: argparse.Namespace) -> int:
                     ROOT,
                     result,
                     context,
+                    inputs,
                 )
                 current = None
                 counts[result.status] += 1
@@ -307,12 +339,12 @@ def _cmd_bless(args: argparse.Namespace) -> int:
 
 def _cmd_validate(args: argparse.Namespace) -> int:
     from cofi_nbtest.discover import TargetError, resolve_targets
-    from cofi_nbtest.state import StateError, load_state, save_state
-    from cofi_nbtest.report import write_report
+    from cofi_nbtest.state import StateError, load_state, save_state, sha256_file, utc_now
+    from cofi_nbtest.report import format_exceedance, write_report
     from cofi_nbtest.tolerances import ToleranceError, load_tolerances
 
     try:
-        from cofi_nbtest.references import ReferenceError, compare
+        from cofi_nbtest.references import ReferenceError, compare, reference_dir
     except ModuleNotFoundError as exc:
         if exc.name == "PIL":
             print("nbtest: validate requires Pillow in the selected Python environment", file=sys.stderr)
@@ -334,19 +366,29 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         state = load_state(ROOT, require_exists=True)
         results = {}
         failure = False
+        preview_limit = 6
+        comparison_started = time.monotonic()
         for notebook in notebooks:
             relative = notebook.relative_to(ROOT).as_posix()
-            differences, same_environment, source_changes, structural, numeric = compare(
+            pointer = reference_dir(ROOT, notebook) / "reference.json"
+            reference_before = sha256_file(pointer) if pointer.is_file() else None
+            differences, same_environment, source_changes, structural, numeric, severity = compare(
                 ROOT, notebook, state, config, args.strict
             )
-            advisory = bool(args.advisory and differences and not structural)
-            status = "changed" if differences else "pass"
+            reference_after = sha256_file(pointer) if pointer.is_file() else None
+            if reference_before != reference_after:
+                raise ReferenceError(f"{relative}: reference changed during comparison; validate again")
+            status = "no-ref" if same_environment is None else ("changed" if differences else "pass")
+            advisory = bool(args.advisory and status == "changed" and not structural)
             results[relative] = {
                 "status": status,
                 "advisory": advisory,
+                "structural": structural,
                 "environment_match": same_environment,
+                "reference_sha256": reference_after,
                 "differences": differences,
                 "source_changes": source_changes,
+                "severity": severity,
                 "numeric_tolerance": None if numeric is None else {
                     "rtol": numeric.rtol,
                     "atol": numeric.atol,
@@ -359,26 +401,61 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             context = "no reference" if same_environment is None else (
                 "reference environment" if same_environment else "different environment"
             )
-            print(f"{relative}: {status} ({context}{'; advisory' if advisory else ''})")
+            qualifiers = [context]
+            if structural and status == "changed":
+                qualifiers.append("structure changed")
+            if advisory:
+                qualifiers.append("advisory")
+            if status == "no-ref":
+                print(f"{relative}: no-ref (no blessed reference)")
+            else:
+                difference_label = "difference" if len(differences) == 1 else "differences"
+                print(f"{relative}: {status} ({'; '.join(qualifiers)}; {len(differences)} {difference_label})")
             if numeric is not None:
                 print(
                     f"  numeric tolerance: rtol={numeric.rtol:g}, atol={numeric.atol:g} "
                     f"({numeric.kind}, {numeric.source}; config {numeric.config_sha256[:12]})"
                 )
-            for difference in differences:
+            magnitude = format_exceedance(severity)
+            if magnitude:
+                print(f"  outside tolerance: {magnitude}")
+            preview = _preview_differences(differences, preview_limit)
+            if preview and status != "no-ref":
+                print("  representative differences:")
+            for difference in preview:
                 print(f"  {difference}")
-            for change in source_changes:
+            for change in source_changes[:preview_limit]:
                 print(f"  {change} (outputs compared)")
-            if differences and not advisory:
+            hidden = len(differences) - len(preview) + max(0, len(source_changes) - preview_limit)
+            if hidden:
+                print(f"  ... {hidden} more in tools/nbtest/REPORT.md")
+            if status != "pass" and not advisory:
                 failure = True
+        validation_exit_code = 1 if failure else 0
+        comparison_duration_s = round(time.monotonic() - comparison_started, 1)
         if state.get("last_run") is not None:
             state["last_run"]["validation"] = results
+            state["last_run"]["validation_targets"] = [
+                notebook.relative_to(ROOT).as_posix() for notebook in notebooks
+            ]
+            state["last_run"]["validation_exit_code"] = validation_exit_code
+            state["last_run"]["validation_finished"] = utc_now()
+            state["last_run"]["validation_duration_s"] = comparison_duration_s
             save_state(ROOT, state)
             write_report(ROOT, state)
+        counts = {
+            name: sum(result["status"] == name for result in results.values())
+            for name in ("pass", "changed", "no-ref")
+        }
+        print(
+            f"\nValidation: {counts['pass']} pass, {counts['changed']} changed, "
+            f"{counts['no-ref']} no-ref (exit {validation_exit_code})"
+        )
+        print("Full details: tools/nbtest/REPORT.md")
     except (TargetError, StateError, ReferenceError, OSError) as exc:
         print(f"nbtest: {exc}", file=sys.stderr)
         return 2
-    return 1 if failure else 0
+    return validation_exit_code
 
 
 def _different_values(reference: Any, current: Any, path: str = "") -> List[str]:
@@ -442,9 +519,23 @@ def _cmd_env(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_status() -> int:
+    from cofi_nbtest.discover import TargetError
+    from cofi_nbtest.state import StateError
+    from cofi_nbtest.status import render_status
+
+    try:
+        print(render_status(ROOT))
+    except (TargetError, StateError, OSError) as exc:
+        print(f"nbtest: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog="nbtest", description="Run cofi-examples notebooks into staged copies.")
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(prog="nbtest", description="Run and check cofi-examples notebooks.")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("status", help="show whole-repository coverage and latest saved results")
     run = sub.add_parser("run", help="execute notebooks into <name>.nbtest.ipynb next to each original")
     run.add_argument(
         "targets",
@@ -477,6 +568,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.command is None or args.command == "status":
+            return _cmd_status()
         if args.command == "report":
             return _cmd_report()
         if args.command == "env":

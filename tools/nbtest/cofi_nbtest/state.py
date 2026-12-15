@@ -170,6 +170,7 @@ def record_result(
     root: Path,
     result: Any,
     context: RuntimeContext,
+    inputs: Optional[Tuple[str, int]] = None,
 ) -> None:
     relative = result.path.relative_to(root).as_posix()
     _run_entry(state, relative)["status"] = result.status
@@ -195,6 +196,9 @@ def record_result(
         record["staged_sha256"] = result.staged_sha256
         record["mode"] = context.mode
         record["environment_id"] = context.environment_id
+        record["image_sha256"] = context.environment.get("container", {}).get("sif_sha256")
+        record["inputs_sha256"] = inputs[0] if inputs is not None else None
+        record["input_file_count"] = inputs[1] if inputs is not None else None
     else:
         # Keep provenance paired: an older staged file retains the hashes, mode and environment it
         # was actually built from. Latest-attempt details above may still be refreshed.

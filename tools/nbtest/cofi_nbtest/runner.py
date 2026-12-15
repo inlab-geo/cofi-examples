@@ -182,6 +182,7 @@ def run_notebook(
         kernel_name=kernel_name,
         timeout=timeout_s,
         allow_errors=False,
+        force_raise_errors=True,
         shutdown_kernel="immediate",
         resources={"metadata": {"path": str(original.parent)}},
     )
@@ -371,6 +372,7 @@ def _write_staged(
         "duration_s": round(result.duration_s, 1),
         "mode": context.mode,
         "environment_id": context.environment_id,
+        "image_sha256": context.environment.get("container", {}).get("sif_sha256"),
         "python": {
             "executable": sys.executable,
             "prefix": sys.prefix,

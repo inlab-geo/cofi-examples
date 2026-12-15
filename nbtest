@@ -18,6 +18,9 @@ if [[ "${1:-}" == mode ]]; then
     shift
     exec python3 -I "$settings" mode "$@"
 fi
+if [[ $# -eq 0 || "${1:-}" == status || "${1:-}" == -h || "${1:-}" == --help ]]; then
+    exec python3 -I "$root/tools/nbtest/nbtest_entry.py" "$@"
+fi
 
 selection="$(python3 -I "$settings" selected)" || exit $?
 if [[ "$selection" == local ]]; then
@@ -32,6 +35,7 @@ if ! command -v apptainer >/dev/null 2>&1; then
     echo "nbtest: image mode requires apptainer on PATH" >&2
     exit 2
 fi
+image_sha256="$(python3 -I "$settings" image-sha256)" || exit $?
 
 # Keep user Python and Jupyter startup files out while retaining Fedora's
 # image-owned /usr/local packages. The private base is deliberately empty.
@@ -45,6 +49,7 @@ fi
 apptainer exec --cleanenv "${bind_args[@]}" \
     --env NBTEST_MODE=image \
     --env NBTEST_IMAGE_PATH="$image" \
+    --env NBTEST_IMAGE_SHA256="$image_sha256" \
     --env PYTHONUSERBASE="$private_dir/userbase" \
     --env IPYTHONDIR="$private_dir/ipython" \
     --env JUPYTER_CONFIG_DIR="$private_dir/jupyter-config" \
