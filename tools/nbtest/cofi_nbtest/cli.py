@@ -519,13 +519,13 @@ def _cmd_env(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_status() -> int:
+def _cmd_status(args: argparse.Namespace) -> int:
     from cofi_nbtest.discover import TargetError
     from cofi_nbtest.state import StateError
     from cofi_nbtest.status import render_status
 
     try:
-        print(render_status(ROOT))
+        print(render_status(ROOT, as_json=getattr(args, "json", False)))
     except (TargetError, StateError, OSError) as exc:
         print(f"nbtest: {exc}", file=sys.stderr)
         return 2
@@ -535,7 +535,8 @@ def _cmd_status() -> int:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="nbtest", description="Run and check cofi-examples notebooks.")
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("status", help="show whole-repository coverage and latest saved results")
+    status = sub.add_parser("status", help="show whole-repository coverage and latest saved results")
+    status.add_argument("--json", action="store_true", help="print versioned, read-only status JSON")
     run = sub.add_parser("run", help="execute notebooks into <name>.nbtest.ipynb next to each original")
     run.add_argument(
         "targets",
@@ -569,7 +570,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     try:
         if args.command is None or args.command == "status":
-            return _cmd_status()
+            return _cmd_status(args)
         if args.command == "report":
             return _cmd_report()
         if args.command == "env":
