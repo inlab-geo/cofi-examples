@@ -533,6 +533,12 @@ def _cmd_status(args: argparse.Namespace) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv in (["-h"], ["--help"]):
+        from cofi_nbtest.help import overview_help
+
+        print(overview_help())
+        return 0
     parser = argparse.ArgumentParser(prog="nbtest", description="Run and check cofi-examples notebooks.")
     sub = parser.add_subparsers(dest="command")
     status = sub.add_parser("status", help="show whole-repository coverage and latest saved results")
