@@ -9,6 +9,10 @@ The design and development record live in [`DESIGN.md`](DESIGN.md) and [`STATUS.
 The first repeated-run measurements and current numeric tolerance choices are in
 [`TOLERANCE_CALIBRATION.md`](TOLERANCE_CALIBRATION.md).
 
+Run `./nbtest --help` (or `./nbtest -h`) from the repository root for a terminal grid of every implemented
+command, the main options and accepted targets. Detailed flags remain available through commands such as
+`./nbtest run --help`. The top-level grid includes `mode`, which is handled by the shell launcher.
+
 ## Check repository status
 
 Run `./nbtest status` or simply `./nbtest` from the repository root. This read-only view discovers every
