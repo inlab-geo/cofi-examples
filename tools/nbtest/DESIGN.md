@@ -3,8 +3,8 @@
 nbtest is a local, terminal-driven tool that runs the cofi-examples notebooks and checks whether they still
 reproduce their reference numbers and figures. It replaces `tools/run_notebooks/`.
 
-Status: design agreed 2026-11-25; slices 1, 2A and 2B are implemented. A first local reference and comparison
-slice is working on one notebook; broader comparison, candidate previews and publishing remain.
+Status: design agreed 2026-11-25; slices 1, 2A and 2B are implemented. Local reference and comparison pilots
+cover several notebooks; reviewed corpus coverage, candidate previews and publishing remain.
 See `STATUS.md` for progress and open items.
 A shared copy of this design (with a data-flow diagram) is at
 https://claude.ai/artifact/MPVJxUG6bSMCocTL1Yy6CN — this file is the source of truth if they differ.
@@ -396,3 +396,4 @@ references may be reviewed and merged without waiting for a scheduled run.
 | Read-only repository status (2026-12-14) | Bare `./nbtest` and `status` show discovered notebook count, separate latest execution and comparison scope, outcomes, dates, durations, active reference pointers and known review warnings. Compute from existing state and references; do not duplicate status or call targeted runs a whole-suite pass. Hash source and staged files for saved results. Each new comparison records its completion time, duration and active reference pointer hash; it already records the tolerance config hash. Status marks missing or changed context as needing recheck. Full snapshot verification remains in `validate`; stderr warning classification and longitudinal health belong to later work. |
 | PNG transparency check (2026-12-14) | Keep the existing RGB downsampling behavior so opaque references remain comparable, but preserve alpha and compare it separately from white-backed visible RGB. An alpha-only change must be reported; no universal threshold change or notebook edit is needed. Older RGB snapshots have no historical alpha evidence and may require re-blessing if their original output was transparent. |
 | Image and editable-source provenance (2026-12-14) | Cache a host-computed SIF SHA-256 by path and file identity and pass it into the image; save it with the run and refuse image blessing if the selected SIF differs. Scope editable cofi Git state to the imported package and include a digest of tracked changes and nonignored untracked files in the environment ID only when dirty. Label dirty references as development. Keep local blessing available with provenance warnings where Git state is unavailable. |
+| Local reference review and status JSON (2026-12-16) | Count active reference pointers separately from Git-local reference changes so local pilots are visible as awaiting review. Provide a versioned, read-only `status --json` view from the same assessment used for terminal status. Keep scheduling and Ceres policy in the separate validation system; do not publish snapshots automatically. |

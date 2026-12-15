@@ -2,6 +2,25 @@
 
 Last updated: 2026-12-16. Update this file whenever work is done or a decision is made.
 
+## Local coverage and dashboard handoff (2026-12-16)
+
+- In the existing `cofidev` environment, `fmm_tomography.ipynb` and `xray_tomography.ipynb` completed cleanly,
+  with matching source/staged hashes, seven decoded PNG outputs between them, no cell errors and no detected
+  side effects. Both were blessed locally, then rerun and validated at the same-environment numeric limits;
+  both passed with zero differences. These are experimental reference files awaiting review, not pushed
+  baselines. The two known stochastic linear-regression notebooks remain changed; no blanket tolerance was
+  widened. This expands active pointers in the local checkout to six of 44 notebooks, while upstream still has
+  only the previously committed reduced-likelihood reference.
+- The UX review found that active local pointers looked fully blessed despite uncommitted files. `status` now
+  separately counts Git-local reference changes and lists affected notebooks as awaiting review. In this
+  checkout it reports six active pointers, six with local changes and 38 missing; the latest two-notebook run
+  and comparison both passed, but whole-suite health remains unavailable. Git inspection is explicitly
+  unknown in a ZIP checkout or when Git cannot inspect the repository.
+- `status --json` provides a schema-1, read-only machine handoff from the same assessment as the terminal
+  dashboard: checkout commit, generated time, latest run and comparison counts, reference coverage, per-notebook
+  outcomes and review reasons. It can be captured by the separate validation system later. No files or workflow
+  in that repository were changed, and the Ceres image acceptance remains pending.
+
 ## Current handoff (2026-12-16)
 
 - Comparison hygiene, blocking cell-error handling, read-only status, terminal summaries and provenance
@@ -133,9 +152,10 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
 3. Image, dirty-source and input provenance are implemented and locally checked; run the Ceres image gate.
 4. Build reviewed reference coverage, using the four-notebook pilot to identify
    stochastic cases that need specific scientific checks.
-5. Export versioned results to the separate validation dashboard after Ceres acceptance.
-6. The terminal and report layout pilot found presentation gaps, which were corrected; revisit with wider
-   reference coverage.
+5. The versioned, read-only status JSON handoff is implemented locally. Integrating it into the separate
+   validation dashboard remains for that system's redesign and Ceres acceptance.
+6. The terminal and report layout was reviewed with a two-notebook repeat; local reference changes now appear
+   as review work. Revisit with wider reference coverage.
 
 ## Updated `cofidev` execution audit (2026-12-07 to 2026-12-09)
 

@@ -21,7 +21,8 @@ and comparison cover every discovered notebook.
 
 “Blessed” here means an active `reference.json` pointer for the current notebook source in this checkout. The
 status command checks its version, snapshot folder and source hash; `validate` verifies the complete snapshot
-digest and outputs. Known review warnings include reference provenance warnings, tracked file side effects and
+digest and outputs. It separately counts local reference file changes awaiting review, using Git when available;
+an active local pointer is not yet an accepted upstream reference. Known review warnings include reference provenance warnings, tracked file side effects and
 unavailable side-effect inspection. Notebook stderr is not classified into a warning count, and an execution
 without a cell error does not establish scientific correctness. The status command runs with host Python's
 standard library, even when image mode is selected, and does not start Apptainer or rewrite saved state.
@@ -31,6 +32,13 @@ rechecking. Run `./nbtest validate <target>` to refresh it from existing staged 
 Results saved before reference identity was recorded are marked as needing recheck once.
 The latest execution and comparison show separate completion times and durations; a comparison-only refresh
 does not change the recorded execution time.
+
+`./nbtest status --json` prints the same read-only assessment as versioned JSON (`schema_version: 1`) for a
+separate dashboard or archive. It includes the checkout commit when Git is available, generation time, latest
+execution and comparison scopes and counts, reference coverage, local reference changes, per-notebook outcomes
+and reasons needing review. `null` means a run, comparison or Git inspection is unavailable, rather than a pass.
+Capture stdout to a file if needed; nbtest does not publish or schedule this export. Detailed differences stay
+in `REPORT.md`, and the full current environment can be obtained with `./nbtest env --json`.
 
 ## Choose an environment
 
