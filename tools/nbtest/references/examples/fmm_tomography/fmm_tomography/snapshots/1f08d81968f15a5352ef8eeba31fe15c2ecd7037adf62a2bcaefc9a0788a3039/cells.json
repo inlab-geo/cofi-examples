@@ -1,0 +1,193 @@
+{
+  "schema_version": 2,
+  "cells": [
+    {
+      "position": 4,
+      "source_sha256": "a1981f18e74453a4a7a7a62ad58838a5ea7c7202c9f8a8301b66d5c21f94ed21",
+      "outputs": []
+    },
+    {
+      "position": 5,
+      "source_sha256": "d8dd30b8ea3e7615ecf2ba966da6df1c7c2cc4a2b3dfdca3a22b612814991541",
+      "outputs": []
+    },
+    {
+      "position": 7,
+      "source_sha256": "2873e4466537ad099e2368f2631deb65e9213d352cd0893a9afbf1151201b68a",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<IPython.core.display.Markdown object>",
+          "text_present": true,
+          "rich_data": {
+            "text/markdown": "The goal in travel-time tomography is to infer details about the velocity structure of a medium, given measurements of the minimum time taken for a wave to propagate from source to receiver. For seismic travel times, as we change our model, the route of the fastest path from source to receiver also changes. This makes the problem nonlinear, as raypaths also depend on the sought after velocity or slowness model. \n\nProvided the 'true' velocity structure is not *too* dissimilar from our initial guess, travel-time tomography can be treated as a weakly non-linear problem. In this notebook we optionally treat the ray paths as fixed, and so it becomes a linear problem, or calculate rays in the velociuty model.\n\nThe travel-time of an individual ray can be computed as $$t = \\int_\\mathrm{path} \\frac{1}{v(\\mathbf{x})}\\,\\mathrm{d}\\mathbf{x}$$\nThis points to an additional complication: even for a fixed path, the relationship between velocities and observations is not linear. However, if we define the 'slowness' to be the inverse of velocity, $s(\\mathbf{x}) = v^{-1}(\\mathbf{x})$, we can write\n$$t = \\int_\\mathrm{path} {s(\\mathbf{x})}\\,\\mathrm{d}\\mathbf{x}$$\nwhich *is* linear.\n\n\nWe will assume that the object we are interested in is 2-dimensional slowness field. If we discretize this model, with $N_x$ cells in the $x$-direction and $N_y$ cells in the $y$-direction, we can express $s(\\mathbf{x})$ as an $N_x \\times N_y$ vector $\\boldsymbol{s}$. \n\n**For the linear case**, this is related to the data by\n$$d_i = A_{ij}s_j $$\nwhere $d_i$ is the travel time of the ith path, and where $A_{ij}$ represents the path length in cell $j$ of the discretized model.\n\n**For the nonlinear case**, this is related to the data by\n$$\\delta d_i = A_{ij}\\delta s_j $$\nwhere $\\delta d_i$ is the difference in travel time, of the ith path, between the observed time and the travel time in the reference model. Here $A_{ij}$ represents the path length in cell $j$ of the discretized model. The parameters $\\delta s_j$ are slowness perturbations to the reference model.\n"
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "position": 10,
+      "source_sha256": "0c7aac26e18e99143df8481c61026ab2c5012165982b54189e0f3163331bf07d",
+      "outputs": []
+    },
+    {
+      "position": 11,
+      "source_sha256": "acf54e1de6b851c4aefa914b9ae8ccb723f1bef7619224f121c52214dc6f22b3",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": " New data set have:\n 10  receivers\n 10  sources\n 100  travel times\n Range of travel times:  0.009490006 to 0.01558705 \n Mean travel time: 0.011210016954999999\n"
+        }
+      ]
+    },
+    {
+      "position": 12,
+      "source_sha256": "ddb50b562f938d4a6a0c40ecce5c11667e2b77dfcb14dbbd3723b26c2a6d3139",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 600x600 with 2 Axes>",
+          "text_present": true,
+          "rich_data": {},
+          "metadata": {},
+          "image": "fig_12_0.png",
+          "size": [
+            437,
+            511
+          ]
+        }
+      ]
+    },
+    {
+      "position": 14,
+      "source_sha256": "4336e1df8338d1f6712e115353684949590cf4fd2b5cc9fe908494a567b71fd7",
+      "outputs": []
+    },
+    {
+      "position": 15,
+      "source_sha256": "a571f4a4252b650ed55c6265a26d0dbfc77def08b653ebf98472480afb5aa4e4",
+      "outputs": []
+    },
+    {
+      "position": 16,
+      "source_sha256": "cc231e613f46abd52b73eb0bd2a5c0023b2b0ab156c3a3aac150ea4a1eaaf99e",
+      "outputs": []
+    },
+    {
+      "position": 17,
+      "source_sha256": "d78ce5397e7c906855c3bbe065683b87ce547ac2d1027835456f659633731952",
+      "outputs": []
+    },
+    {
+      "position": 18,
+      "source_sha256": "67946cfc77277f221444183c352ba376ab40f9dc397894602b9247a4bb7216ff",
+      "outputs": []
+    },
+    {
+      "position": 20,
+      "source_sha256": "a5890604249319962b46e6ae7701582d16d031af3fcea98d2f649ab92019dfee",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "=====================================================================\nSummary for inversion problem: BaseProblem\n=====================================================================\nModel shape: (1536,)\n---------------------------------------------------------------------\nList of functions/properties set by you:\n['objective', 'gradient', 'hessian', 'initial_model', 'model_shape']\n---------------------------------------------------------------------\nList of functions/properties created based on what you have provided:\n['hessian_times_vector']\n---------------------------------------------------------------------\nList of functions/properties that can be further set for the problem:\n( not all of these may be relevant to your inversion workflow )\n['log_posterior', 'log_posterior_with_blobs', 'log_likelihood', 'log_prior', 'hessian_times_vector', 'residual', 'jacobian', 'jacobian_times_vector', 'data_misfit', 'regularization', 'regularization_matrix', 'forward', 'data', 'data_covariance', 'data_covariance_inv', 'blobs_dtype', 'bounds', 'constraints']\n"
+        }
+      ]
+    },
+    {
+      "position": 22,
+      "source_sha256": "2539a947d3a44b190a7f685f889f07ed62c3b22bcee72244cb9b343843b03eec",
+      "outputs": []
+    },
+    {
+      "position": 24,
+      "source_sha256": "9e7a99faf7272df717ac3cf018564d0844e5984a47829cb2bd3009066f286605",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "=============================\nSummary for inversion options\n=============================\nSolving method: None set\nUse `suggest_solving_methods()` to check available solving methods.\n-----------------------------\nBackend tool: `<class 'cofi.tools._cofi_simple_newton.CoFISimpleNewton'>` - CoFI's own solver - simple Newton's approach (for testing mainly)\nReferences: ['https://en.wikipedia.org/wiki/Newton%27s_method_in_optimization']\nUse `suggest_tools()` to check available backend tools.\n-----------------------------\nSolver-specific parameters: \nnum_iterations = 5\nstep_length = 1\nverbose = True\nUse `suggest_solver_params()` to check required/optional solver-specific parameters.\n"
+        }
+      ]
+    },
+    {
+      "position": 26,
+      "source_sha256": "22322744ba13ceb1a3f9c8c6bee7741f0e0ba6854c17f06ed235ec7d07ffceed",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Iteration #0, updated objective function value: 2231.6277567149154\n"
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Iteration #1, updated objective function value: 36.31212151166078\n"
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Iteration #2, updated objective function value: 2.0587518124234774\n"
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Iteration #3, updated objective function value: 0.18148690736086331\n"
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Iteration #4, updated objective function value: 0.13277409239672763\n============================\nSummary for inversion result\n============================\nSUCCESS\n----------------------------\nmodel: [0.00048691 0.00048375 0.00048083 ... 0.00050077 0.0005008  0.00050084]\nnum_iterations: 4\nobjective_val: 0.13277409239672763\nn_obj_evaluations: 6\nn_grad_evaluations: 5\nn_hess_evaluations: 5\n"
+        }
+      ]
+    },
+    {
+      "position": 28,
+      "source_sha256": "6bcaecad73a1bbad4b8d3f3bf717e853cc02ab6ffecc7d3b28e263b4c6e8da75",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 600x600 with 2 Axes>",
+          "text_present": true,
+          "rich_data": {},
+          "metadata": {},
+          "image": "fig_28_0.png",
+          "size": [
+            437,
+            511
+          ]
+        },
+        {
+          "type": "display_data",
+          "text": "<Figure size 600x600 with 2 Axes>",
+          "text_present": true,
+          "rich_data": {},
+          "metadata": {},
+          "image": "fig_28_1.png",
+          "size": [
+            437,
+            511
+          ]
+        }
+      ]
+    },
+    {
+      "position": 30,
+      "source_sha256": "c2f24ddeafd2fc8ab5bc4b2fd0ec2120b44345543c058b3548c9a63e649b94ae",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "cofi 0.2.12+19.gc0f3596\nnumpy 2.5.5\nmatplotlib 3.10.8\n"
+        }
+      ]
+    },
+    {
+      "position": 31,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "outputs": []
+    }
+  ]
+}

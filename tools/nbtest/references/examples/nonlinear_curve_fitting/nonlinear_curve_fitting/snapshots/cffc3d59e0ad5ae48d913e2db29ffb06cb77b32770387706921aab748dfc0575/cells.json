@@ -1,0 +1,165 @@
+{
+  "schema_version": 2,
+  "cells": [
+    {
+      "position": 5,
+      "source_sha256": "81abee8919c33cfa21f89efc9adc809830102871b55e0065bcd211756e94c503",
+      "outputs": []
+    },
+    {
+      "position": 6,
+      "source_sha256": "f77fa465b7af0303dad6710a5bcf3da41f551f53ab5ed8cdf611572d5d10c63b",
+      "outputs": []
+    },
+    {
+      "position": 8,
+      "source_sha256": "44a395f08f258c57f99ef2760e1aec9b7965ddc6ece189e4bba4a25baf99bce7",
+      "outputs": []
+    },
+    {
+      "position": 9,
+      "source_sha256": "8eb4a0a24563949648aca09d98879eeaf402fd8cd5b1581fb728866328387bb0",
+      "outputs": []
+    },
+    {
+      "position": 10,
+      "source_sha256": "a17e64ccde7655ea94f7f2f16adfe9986a3bdfd0596af6b4f3c8974b52a70542",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 640x480 with 1 Axes>",
+          "text_present": true,
+          "rich_data": {},
+          "metadata": {},
+          "image": "fig_10_0.png",
+          "size": [
+            582,
+            432
+          ]
+        }
+      ]
+    },
+    {
+      "position": 11,
+      "source_sha256": "75cbfadd74f5489ba88acf14d1dee9eac1b2918cfdd15eabe8aa1bd5996586c8",
+      "outputs": []
+    },
+    {
+      "position": 13,
+      "source_sha256": "cb864db81291f23322967b7ee6ba79bc45669bf6fe57099d44e10f13a1ff05e9",
+      "outputs": []
+    },
+    {
+      "position": 14,
+      "source_sha256": "6e18ae7b237f97ee68cde6af6022cc9cdf6cf63dfc8ccf9795bbe2e1ff1f5144",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "The inversion result from `scipy.optimize.minimize`: [5.06442618 3.54842171]\n\n============================\nSummary for inversion result\n============================\nSUCCESS\n----------------------------\ncost: 751.5703778228751\nfun: [ 8.46834890e-02 -1.77231040e-02 -5.52853301e-01  8.89806495e-01\n  2.91152911e-01 -6.80792325e-01 -1.14702072e+00 -2.15801098e-01\n  1.82952932e-01 -5.26482038e-01 -7.76017787e-01 -5.59530390e-01\n -4.95847940e-01 -4.13394800e-01 -5.36314278e-01 -1.56467760e+00\n  4.20608340e-01 -1.91245192e-01 -7.95757156e-02  4.30437719e-01\n -1.36307950e-02 -3.20414165e-01 -3.61292261e-01 -1.97016385e-01\n  1.47256652e+00  1.95462591e-01  6.42560473e-01  1.17710109e+00\n  1.82720274e-01 -5.85651739e-01 -4.32433162e+00 -4.33451436e-01\n  1.59206971e-02  4.24747091e-01  5.23801008e+00  2.40244375e-01\n -2.85673023e-01 -6.65912029e+00  1.06971709e+00 -1.41328840e-01\n  1.44236334e+00  7.70525926e+00 -4.25388811e+00 -1.75601283e+00\n -1.98652705e+00  1.44619318e+01 -9.86284706e+00  2.35903629e+01\n -2.98371239e-02 -2.11903104e+01]\njac: [[2.28462443e-02 1.00000000e+00]\n [4.09307227e-02 1.00000000e+00]\n [5.87699128e-02 1.00000000e+00]\n [7.79481395e-02 1.00000000e+00]\n [9.04348484e-02 1.00000000e+00]\n [1.60175374e-01 1.00000000e+00]\n [2.26419173e-01 1.00000000e+00]\n [2.82725638e-01 1.00000000e+00]\n [3.43725582e-01 1.00000000e+00]\n [3.43820726e-01 1.00000000e+00]\n [4.04431999e-01 1.00000000e+00]\n [4.56634655e-01 1.00000000e+00]\n [4.64300862e-01 1.00000000e+00]\n [4.71420526e-01 1.00000000e+00]\n [5.48900988e-01 1.00000000e+00]\n [6.22385905e-01 1.00000000e+00]\n [9.59632427e-01 1.00000000e+00]\n [1.27285650e+00 1.00000000e+00]\n [1.28279178e+00 1.00000000e+00]\n [1.42031878e+00 1.00000000e+00]\n [1.42473141e+00 1.00000000e+00]\n [1.51128333e+00 1.00000000e+00]\n [2.34264052e+00 1.00000000e+00]\n [2.49621211e+00 1.00000000e+00]\n [3.85009064e+00 1.00000000e+00]\n [4.08975791e+00 1.00000000e+00]\n [4.59341502e+00 1.00000000e+00]\n [6.07964753e+00 1.00000000e+00]\n [6.95336936e+00 1.00000000e+00]\n [7.24310829e+00 1.00000000e+00]\n [7.48401301e+00 1.00000000e+00]\n [8.71405798e+00 1.00000000e+00]\n [1.19018190e+01 1.00000000e+00]\n [1.24136629e+01 1.00000000e+00]\n [1.26206405e+01 1.00000000e+00]\n [1.31778419e+01 1.00000000e+00]\n [1.35640163e+01 1.00000000e+00]\n [1.89839544e+01 1.00000000e+00]\n [2.18847690e+01 1.00000000e+00]\n [2.55534573e+01 1.00000000e+00]\n [2.98190140e+01 1.00000000e+00]\n [4.18720384e+01 1.00000000e+00]\n [4.84904621e+01 1.00000000e+00]\n [5.63991081e+01 1.00000000e+00]\n [6.96176523e+01 1.00000000e+00]\n [9.09334829e+01 1.00000000e+00]\n [1.15942416e+02 1.00000000e+00]\n [1.17246757e+02 1.00000000e+00]\n [1.28432017e+02 1.00000000e+00]\n [1.31826241e+02 1.00000000e+00]]\ngrad: [1.72526341e-04 1.33270461e-09]\noptimality: 0.00017252634063354925\nactive_mask: [0 0]\nnfev: 8\nnjev: 6\nstatus: 2\nmessage: `ftol` termination condition is satisfied.\nmodel: [5.06442618 3.54842171]\n"
+        }
+      ]
+    },
+    {
+      "position": 16,
+      "source_sha256": "b91085f1bf3e5f83476b18314676be0374abd49b815428cd2043921de6f9c511",
+      "outputs": []
+    },
+    {
+      "position": 17,
+      "source_sha256": "a9c8f9c2edc5a5cfcc71888557e28bf2c910cc0e2057e9af58cdf141f8b14073",
+      "outputs": []
+    },
+    {
+      "position": 18,
+      "source_sha256": "bd8ed693bd525adefc49b09c9eb698ddb59b9886bfa325d3b01e2d58bfd0acf8",
+      "outputs": []
+    },
+    {
+      "position": 19,
+      "source_sha256": "829853988e611f1d624ab137d552bf7f782c9b479b090982673d666f772d1e93",
+      "outputs": []
+    },
+    {
+      "position": 20,
+      "source_sha256": "4aaabbb37c259193d957a3f9d24fcca43df2bd53cf71e901fbe3ceacb6ebf7c8",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "The inversion result from `emcee`:\n============================\nSummary for inversion result\n============================\nSUCCESS\n----------------------------\nsampler: <emcee.ensemble.EnsembleSampler object>\nblob_names: ['log_likelihood', 'log_prior']\n"
+        }
+      ]
+    },
+    {
+      "position": 21,
+      "source_sha256": "51acc81975262feef77f3547e4feb39487f9012eade7b8dd68f69fc7d2d2c030",
+      "outputs": []
+    },
+    {
+      "position": 22,
+      "source_sha256": "a9a054fc3123b27c9def006374dd6f5de028a7e4100a014b66ab2e3c9754e52b",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1280x401.804 with 4 Axes>",
+          "text_present": true,
+          "rich_data": {},
+          "metadata": {},
+          "image": "fig_22_0.png",
+          "size": [
+            1012,
+            374
+          ]
+        }
+      ]
+    },
+    {
+      "position": 23,
+      "source_sha256": "0dd180560383714fe574c247aab0710c6e9121d7d1743e2ae12fffc7725c0005",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1280x401.804 with 4 Axes>",
+          "text_present": true,
+          "rich_data": {},
+          "metadata": {},
+          "image": "fig_23_0.png",
+          "size": [
+            1072,
+            372
+          ]
+        }
+      ]
+    },
+    {
+      "position": 24,
+      "source_sha256": "a94b3944e0ef3ed1eff6cb1e32a108b3d9e5670f0f42a27e43d688bbaa5b7baf",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "<Figure size 1200x800 with 1 Axes>",
+          "text_present": true,
+          "rich_data": {},
+          "metadata": {},
+          "image": "fig_24_0.png",
+          "size": [
+            1005,
+            679
+          ]
+        }
+      ]
+    },
+    {
+      "position": 26,
+      "source_sha256": "7b86ad6040f691455fb59d090eac125043b0ab0bc63faa35f86de55c11eb0699",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "cofi 0.2.12+19.gc0f3596\nnumpy 2.5.5\nscipy 1.18.1\nmatplotlib 3.10.8\nemcee 3.1.6\narviz 1.3.0\n"
+        }
+      ]
+    }
+  ]
+}

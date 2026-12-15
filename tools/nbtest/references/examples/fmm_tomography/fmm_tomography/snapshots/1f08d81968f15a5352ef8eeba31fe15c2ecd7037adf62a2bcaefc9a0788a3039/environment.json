@@ -1,0 +1,696 @@
+{
+  "cofi": {
+    "installation": {
+      "editable": true,
+      "vcs_info": null
+    },
+    "source_git": {
+      "commit": "c0f35965bf231992a90809d1697562de525ea3d3",
+      "dirty": false,
+      "dirty_digest": null,
+      "dirty_file_count": 0,
+      "dirty_files": [],
+      "path": "/Users/chai/Documents/ChatGPT/Update-Cofidev/cofi",
+      "scope": "src/cofi"
+    },
+    "source_path": "/Users/chai/Documents/ChatGPT/Update-Cofidev/cofi",
+    "version": "0.2.12+19.gc0f3596"
+  },
+  "container": {
+    "apptainer_container": null,
+    "apptainer_name": null,
+    "image_path": null,
+    "is_apptainer": false,
+    "sif_sha256": null
+  },
+  "environment_id": "env-c734cd3312b6",
+  "matplotlib": {
+    "backend": "macosx",
+    "default_font": {
+      "error": null,
+      "families": [
+        "sans-serif"
+      ],
+      "name": "DejaVu Sans",
+      "path": "/opt/homebrew/Caskroom/miniforge/base/envs/cofidev/lib/python3.12/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf",
+      "sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22"
+    },
+    "error": null,
+    "freetype": "2.6.1",
+    "version": "3.10.8"
+  },
+  "mode": "local",
+  "packages": {
+    "anyio": {
+      "version": "4.16.0"
+    },
+    "appnope": {
+      "version": "0.1.4"
+    },
+    "argon2-cffi": {
+      "version": "25.1.0"
+    },
+    "argon2-cffi-bindings": {
+      "version": "26.2.0"
+    },
+    "arrow": {
+      "version": "1.4.0"
+    },
+    "arviz": {
+      "version": "1.3.0"
+    },
+    "arviz-base": {
+      "version": "1.3.1"
+    },
+    "arviz-plots": {
+      "version": "1.3.2"
+    },
+    "arviz-stats": {
+      "version": "1.3.3"
+    },
+    "astropy": {
+      "version": "8.0.3"
+    },
+    "astropy-iers-data": {
+      "version": "0.2026.11.30.0.36.9"
+    },
+    "astroquery": {
+      "version": "0.4.12"
+    },
+    "asttokens": {
+      "version": "3.0.1"
+    },
+    "async-lru": {
+      "version": "2.4.0"
+    },
+    "attrs": {
+      "version": "25.4.0"
+    },
+    "babel": {
+      "version": "2.19.0"
+    },
+    "bayesbay": {
+      "version": "0.4.0"
+    },
+    "beautifulsoup4": {
+      "version": "4.15.0"
+    },
+    "bleach": {
+      "version": "6.4.0"
+    },
+    "cartopy": {
+      "version": "0.25.0"
+    },
+    "certifi": {
+      "version": "2026.1.4"
+    },
+    "cffi": {
+      "version": "2.1.1"
+    },
+    "charset-normalizer": {
+      "version": "3.4.4"
+    },
+    "click": {
+      "version": "8.5.1"
+    },
+    "cmcrameri": {
+      "version": "2.0.2"
+    },
+    "cofi": {
+      "version": "0.2.12+19.gc0f3596"
+    },
+    "comm": {
+      "version": "0.2.3"
+    },
+    "contourpy": {
+      "version": "1.3.3"
+    },
+    "cycler": {
+      "version": "0.12.1"
+    },
+    "cython": {
+      "version": "3.3.2"
+    },
+    "debugpy": {
+      "version": "1.8.20"
+    },
+    "decorator": {
+      "version": "5.2.1"
+    },
+    "defusedxml": {
+      "version": "0.7.1"
+    },
+    "discretize": {
+      "version": "0.13.0"
+    },
+    "docker": {
+      "version": "7.1.0"
+    },
+    "docutils": {
+      "version": "0.23.1"
+    },
+    "emcee": {
+      "version": "3.1.6"
+    },
+    "executing": {
+      "version": "2.2.1"
+    },
+    "fastjsonschema": {
+      "version": "2.22.2"
+    },
+    "filelock": {
+      "version": "3.24.3"
+    },
+    "findiff": {
+      "version": "0.13.1"
+    },
+    "fonttools": {
+      "version": "4.61.1"
+    },
+    "fqdn": {
+      "version": "1.6.0"
+    },
+    "fsspec": {
+      "version": "2026.2.0"
+    },
+    "geoana": {
+      "version": "0.9.0"
+    },
+    "h11": {
+      "version": "0.16.0"
+    },
+    "h5netcdf": {
+      "version": "1.8.1"
+    },
+    "h5py": {
+      "version": "3.15.1"
+    },
+    "html5lib": {
+      "version": "1.1"
+    },
+    "httpcore": {
+      "version": "1.0.9"
+    },
+    "httpx": {
+      "version": "0.29.0"
+    },
+    "idna": {
+      "version": "3.11"
+    },
+    "iniconfig": {
+      "version": "2.3.0"
+    },
+    "ipykernel": {
+      "version": "7.2.0"
+    },
+    "ipython": {
+      "version": "9.10.0"
+    },
+    "ipython-pygments-lexers": {
+      "version": "1.1.1"
+    },
+    "ipywidgets": {
+      "version": "8.1.9"
+    },
+    "isoduration": {
+      "version": "20.11.0"
+    },
+    "itsdangerous": {
+      "version": "2.2.0"
+    },
+    "jaraco-classes": {
+      "version": "3.4.0"
+    },
+    "jaraco-context": {
+      "version": "6.1.2"
+    },
+    "jaraco-functools": {
+      "version": "4.6.0"
+    },
+    "jedi": {
+      "version": "0.19.2"
+    },
+    "jenn": {
+      "version": "2.0.0"
+    },
+    "jinja2": {
+      "version": "3.1.6"
+    },
+    "joblib": {
+      "version": "1.5.3"
+    },
+    "json5": {
+      "version": "0.17.3"
+    },
+    "jsonpointer": {
+      "version": "3.0.0"
+    },
+    "jsonschema": {
+      "version": "4.26.0"
+    },
+    "jsonschema-specifications": {
+      "version": "2025.9.1"
+    },
+    "jupyter-builder": {
+      "version": "1.3.1"
+    },
+    "jupyter-client": {
+      "version": "8.8.0"
+    },
+    "jupyter-core": {
+      "version": "5.9.1"
+    },
+    "jupyter-events": {
+      "version": "0.12.1"
+    },
+    "jupyter-lsp": {
+      "version": "2.3.1"
+    },
+    "jupyter-server": {
+      "version": "2.21.1"
+    },
+    "jupyter-server-terminals": {
+      "version": "0.5.4"
+    },
+    "jupyterlab": {
+      "version": "4.6.7"
+    },
+    "jupyterlab-pygments": {
+      "version": "0.3.0"
+    },
+    "jupyterlab-server": {
+      "version": "2.28.1"
+    },
+    "jupyterlab-widgets": {
+      "version": "3.0.17"
+    },
+    "keyring": {
+      "version": "25.7.0"
+    },
+    "kiwisolver": {
+      "version": "1.4.9"
+    },
+    "lark": {
+      "version": "1.3.1"
+    },
+    "lazy-loader": {
+      "version": "0.6"
+    },
+    "libdlf": {
+      "version": "0.3.0"
+    },
+    "llvmlite": {
+      "version": "0.50.0"
+    },
+    "lxml": {
+      "version": "6.2.1"
+    },
+    "marimo": {
+      "version": "0.26.1"
+    },
+    "markdown": {
+      "version": "3.11.4"
+    },
+    "markdown-it-py": {
+      "version": "4.3.0"
+    },
+    "markupsafe": {
+      "version": "3.0.3"
+    },
+    "matplotlib": {
+      "version": "3.10.8"
+    },
+    "matplotlib-inline": {
+      "version": "0.2.1"
+    },
+    "mdurl": {
+      "version": "0.1.2"
+    },
+    "mealpy": {
+      "version": "3.0.2"
+    },
+    "meshio": {
+      "version": "5.3.5"
+    },
+    "mistune": {
+      "version": "3.3.4"
+    },
+    "more-itertools": {
+      "version": "11.2.1"
+    },
+    "mpmath": {
+      "version": "1.3.0"
+    },
+    "msgspec": {
+      "version": "0.23.0"
+    },
+    "multipledispatch": {
+      "version": "1.0.0"
+    },
+    "narwhals": {
+      "version": "2.30.0"
+    },
+    "nbclient": {
+      "version": "0.11.0"
+    },
+    "nbconvert": {
+      "version": "7.17.1"
+    },
+    "nbformat": {
+      "version": "5.11.1"
+    },
+    "neighpy": {
+      "version": "0.1.9"
+    },
+    "nest-asyncio": {
+      "version": "1.6.0"
+    },
+    "networkx": {
+      "version": "3.6.1"
+    },
+    "notebook-shim": {
+      "version": "0.2.4"
+    },
+    "numba": {
+      "version": "0.68.1"
+    },
+    "numpy": {
+      "version": "2.5.5"
+    },
+    "obspy": {
+      "version": "1.5.2"
+    },
+    "opfunu": {
+      "version": "1.0.1"
+    },
+    "orjson": {
+      "version": "3.11.7"
+    },
+    "packaging": {
+      "version": "26.0"
+    },
+    "pandas": {
+      "version": "3.0.1"
+    },
+    "pandocfilters": {
+      "version": "1.5.1"
+    },
+    "parso": {
+      "version": "0.8.6"
+    },
+    "pexpect": {
+      "version": "4.9.0"
+    },
+    "pgcore": {
+      "version": "1.6.0"
+    },
+    "pillow": {
+      "version": "12.1.1"
+    },
+    "pip": {
+      "version": "26.0.1"
+    },
+    "platformdirs": {
+      "version": "4.9.2"
+    },
+    "pluggy": {
+      "version": "1.6.0"
+    },
+    "portalocker": {
+      "version": "4.4.2"
+    },
+    "prometheus-client": {
+      "version": "0.26.0"
+    },
+    "prompt-toolkit": {
+      "version": "3.0.52"
+    },
+    "psutil": {
+      "version": "7.2.2"
+    },
+    "ptyprocess": {
+      "version": "0.7.0"
+    },
+    "pure-eval": {
+      "version": "0.2.3"
+    },
+    "pycparser": {
+      "version": "3.12"
+    },
+    "pydoe3": {
+      "version": "1.6.2"
+    },
+    "pyerfa": {
+      "version": "2.0.1.5"
+    },
+    "pyfm2d": {
+      "version": "0.1.8"
+    },
+    "pygimli": {
+      "version": "1.6.1"
+    },
+    "pygments": {
+      "version": "2.19.2"
+    },
+    "pyhk": {
+      "vcs_info": {
+        "commit_id": "9ff2fae2009b3f8628162355646c33e58424fd3f",
+        "requested_revision": null,
+        "vcs": "git"
+      },
+      "version": "0.1.0"
+    },
+    "pymatsolver": {
+      "version": "0.5.1"
+    },
+    "pymdown-extensions": {
+      "version": "11.0.2"
+    },
+    "pyp223": {
+      "vcs_info": {
+        "commit_id": "e29d494eadafc39b03d5d24b87be8dce24d8534f",
+        "requested_revision": null,
+        "vcs": "git"
+      },
+      "version": "0.1.0"
+    },
+    "pyparsing": {
+      "version": "3.3.2"
+    },
+    "pyproj": {
+      "version": "3.7.2"
+    },
+    "pyrf96": {
+      "version": "0.1.1"
+    },
+    "pyrr": {
+      "version": "0.10.3"
+    },
+    "pyshp": {
+      "version": "3.0.3"
+    },
+    "pysurf96": {
+      "vcs_info": {
+        "commit_id": "c1ecc990454fa2dd6494df806d30f0195b57690b",
+        "requested_revision": null,
+        "vcs": "git"
+      },
+      "version": "0.0.1"
+    },
+    "pytest": {
+      "version": "9.0.2"
+    },
+    "python-dateutil": {
+      "version": "2.9.0.post0"
+    },
+    "python-json-logger": {
+      "version": "4.2.0"
+    },
+    "python-multipart": {
+      "version": "0.0.34"
+    },
+    "pyvo": {
+      "version": "1.10.0"
+    },
+    "pyyaml": {
+      "version": "6.0.4"
+    },
+    "pyzmq": {
+      "version": "27.1.0"
+    },
+    "referencing": {
+      "version": "0.37.0"
+    },
+    "requests": {
+      "version": "2.32.5"
+    },
+    "rfc3339-validator": {
+      "version": "0.1.4"
+    },
+    "rfc3986-validator": {
+      "version": "0.1.1"
+    },
+    "rfc3987-syntax": {
+      "version": "1.1.0"
+    },
+    "rich": {
+      "version": "15.0.0"
+    },
+    "rpds-py": {
+      "version": "0.30.0"
+    },
+    "scikit-learn": {
+      "version": "1.8.0"
+    },
+    "scikit-sparse": {
+      "version": "0.5.1"
+    },
+    "scipy": {
+      "version": "1.18.1"
+    },
+    "scooby": {
+      "version": "0.11.0"
+    },
+    "seaborn": {
+      "version": "0.13.2"
+    },
+    "seislib": {
+      "version": "1.2.1"
+    },
+    "send2trash": {
+      "version": "2.2.0"
+    },
+    "setuptools": {
+      "version": "82.0.0"
+    },
+    "shapely": {
+      "version": "2.1.2"
+    },
+    "simpeg": {
+      "version": "0.26.0"
+    },
+    "six": {
+      "version": "1.17.0"
+    },
+    "smt": {
+      "version": "2.12.0"
+    },
+    "soupsieve": {
+      "version": "2.9.2"
+    },
+    "sqlalchemy": {
+      "version": "2.1.9"
+    },
+    "stack-data": {
+      "version": "0.6.3"
+    },
+    "starlette": {
+      "version": "1.10.0"
+    },
+    "sympy": {
+      "version": "1.14.0"
+    },
+    "terminado": {
+      "version": "0.18.1"
+    },
+    "threadpoolctl": {
+      "version": "3.6.0"
+    },
+    "tinycss2": {
+      "version": "1.5.1"
+    },
+    "tomlkit": {
+      "version": "0.15.3"
+    },
+    "torch": {
+      "version": "2.10.0"
+    },
+    "tornado": {
+      "version": "6.5.4"
+    },
+    "tqdm": {
+      "version": "4.67.3"
+    },
+    "traitlets": {
+      "version": "5.14.3"
+    },
+    "typing-extensions": {
+      "version": "4.16.0"
+    },
+    "tzdata": {
+      "version": "2026.6"
+    },
+    "uri-template": {
+      "version": "1.3.0"
+    },
+    "urllib3": {
+      "version": "2.6.3"
+    },
+    "uvicorn": {
+      "version": "0.55.0"
+    },
+    "wcwidth": {
+      "version": "0.6.0"
+    },
+    "webcolors": {
+      "version": "25.10.0"
+    },
+    "webencodings": {
+      "version": "0.6.1"
+    },
+    "websocket-client": {
+      "version": "1.9.2"
+    },
+    "websockets": {
+      "version": "17.4"
+    },
+    "wheel": {
+      "version": "0.46.3"
+    },
+    "widgetsnbextension": {
+      "version": "4.0.16"
+    },
+    "xarray": {
+      "version": "2026.2.0"
+    },
+    "xarray-einstats": {
+      "version": "0.10.0"
+    }
+  },
+  "python": {
+    "executable": "/opt/homebrew/Caskroom/miniforge/base/envs/cofidev/bin/python3",
+    "implementation": "CPython",
+    "prefix": "/opt/homebrew/Caskroom/miniforge/base/envs/cofidev",
+    "user_base": "/Users/chai/.local",
+    "user_site": "/Users/chai/.local/lib/python3.12/site-packages",
+    "user_site_enabled": true,
+    "version": "3.12.12"
+  },
+  "repository": {
+    "commit": "a1f0b2887a91f292c56739dc1a959c043c674725",
+    "dirty": true,
+    "path": "/Users/chai/.codex/worktrees/nbtest-validation/cofi-examples"
+  },
+  "schema_version": 1,
+  "system": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "os_release": {},
+    "processor": "arm",
+    "release": "25.6.0",
+    "system": "Darwin",
+    "version": "Darwin Kernel Version 25.6.0: Fri Jul 31 19:18:49 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T6000"
+  },
+  "threading": {
+    "environment": {
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "VECLIB_MAXIMUM_THREADS": null
+    },
+    "pool_error": null,
+    "pools": []
+  }
+}

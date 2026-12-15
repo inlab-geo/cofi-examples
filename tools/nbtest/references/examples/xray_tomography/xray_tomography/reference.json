@@ -1,0 +1,16 @@
+{
+  "blessed_at": "2026-12-15T15:22:45+00:00",
+  "environment_id": "env-c734cd3312b6",
+  "input_file_count": 6,
+  "inputs_sha256": "8b7396d902a9143904801251b5d0d97f30f8f398b0d00c7757c7153349dba328",
+  "mode": "local",
+  "notebook": "examples/xray_tomography/xray_tomography.ipynb",
+  "provenance_warnings": [],
+  "schema_version": 2,
+  "side_effect_inspection": "available",
+  "side_effects": [],
+  "snapshot": "05aa10d539057cc2dee381ec677f442a4127c18fb44065b4d9f1201cf8060db3",
+  "source_sha256": "6f43d55185460c86d23a39cce34224549b2895e08f8ab9e594f4c86dccd18d72",
+  "source_state": "recorded",
+  "warning": null
+}

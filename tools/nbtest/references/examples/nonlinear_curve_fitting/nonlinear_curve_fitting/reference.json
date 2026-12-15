@@ -1,0 +1,16 @@
+{
+  "blessed_at": "2026-12-15T15:48:13+00:00",
+  "environment_id": "env-c734cd3312b6",
+  "input_file_count": 1,
+  "inputs_sha256": "ffc72d881215d31a55af210153400ff423a40d5ad58a89e6417f1080903e6a87",
+  "mode": "local",
+  "notebook": "examples/nonlinear_curve_fitting/nonlinear_curve_fitting.ipynb",
+  "provenance_warnings": [],
+  "schema_version": 2,
+  "side_effect_inspection": "available",
+  "side_effects": [],
+  "snapshot": "cffc3d59e0ad5ae48d913e2db29ffb06cb77b32770387706921aab748dfc0575",
+  "source_sha256": "e0e7f4d4eba92055778719bf8f2b26901c0d8648415f03026757197fb6403a35",
+  "source_state": "recorded",
+  "warning": null
+}

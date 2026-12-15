@@ -1,0 +1,16 @@
+{
+  "blessed_at": "2026-12-15T15:22:45+00:00",
+  "environment_id": "env-c734cd3312b6",
+  "input_file_count": 8,
+  "inputs_sha256": "90614da45ca763d17d9d5e0acd9d3da84d305b70084c7df32d55d3f81391c23f",
+  "mode": "local",
+  "notebook": "examples/fmm_tomography/fmm_tomography.ipynb",
+  "provenance_warnings": [],
+  "schema_version": 2,
+  "side_effect_inspection": "available",
+  "side_effects": [],
+  "snapshot": "1f08d81968f15a5352ef8eeba31fe15c2ecd7037adf62a2bcaefc9a0788a3039",
+  "source_sha256": "7846262a65fc26eb469e7d38bee789bafa667ba60cbc975d3e744aaf3bcb49ca",
+  "source_state": "recorded",
+  "warning": null
+}
