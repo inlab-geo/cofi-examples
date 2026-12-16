@@ -199,7 +199,8 @@ pilot needs one. In-memory results that a notebook never exposes cannot be verif
 - **Version-only output:** across different recorded environments, ignore a stdout cell containing
   only package-version lines when every printed version matches that run's saved environment document,
   package names and order match the reference, and the code-cell source is unchanged. The original
-  output stays in the reference, and `env --diff` remains the place to inspect package changes.
+  output stays in the reference. Saved environment documents retain the versions; `env --diff`
+  shows changes for the currently selected runtime.
   Same-environment runs, mixed scientific text, unrecorded versions and unavailable run provenance
   keep their normal output comparison.
 - **Figures:** an original image dimension change greater than one pixel is structural. For at most
