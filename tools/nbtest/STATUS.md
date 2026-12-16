@@ -4,6 +4,19 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
 
 ## Ceres cross-environment comparison pilot (2026-12-16; diagnosis open)
 
+- Ceres pulled `d261cc2` and reran comparison only against the same four staged notebooks. The
+  thumbnail-size messages disappeared; nonlinear curve fitting dropped from three differences to two.
+  The result remains `0 pass, 4 changed` (exit 1), as expected. FMM's three formerly structural plots
+  now report RMS 22.44 or less against limit 10; six FMM numbers still exceed their limits. X-ray
+  still has four image exceedances (13.15–15.93), nonlinear one (11.86), and the older reduced-likelihood
+  reference 43 numeric plus six image exceedances. The Ceres worktree shows only its uncommitted
+  environment document and linear-regression reference, with no modified original notebook.
+- Source inspection confirms the FMM figures show ray paths and inferred/true velocity models; X-ray
+  figures show inferred/true models and uncertainty; nonlinear's remaining image includes synthetic
+  observations. Their RMS failures cannot be dismissed as thumbnail rounding. Several text failures
+  involve explicit package-version output; the FMM inversion summary and reduced-likelihood result
+  text require inspection before any text-normalisation decision. A read-only Ceres text diff has
+  been requested. No tolerance or reference was changed based on this cross-environment result.
 - A comparison-only check of the successful Ceres staged copies against four committed references returned
   `0 pass, 4 changed, 0 no-ref` (exit 1). It used the configured different-environment limits
   `rtol=1e-3`, `atol=1e-8` and image RMS 10. Git status still showed only the uncommitted Ceres environment
