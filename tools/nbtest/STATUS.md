@@ -21,9 +21,9 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   one pixel and a thumbnail drift of at most two, then applies the existing visible RGB and alpha RMS
   checks. Its local regression check passed the observed drift, a larger structural change and a
   changed-pixel RMS failure; existing local FMM, X-ray and nonlinear references still passed 3/3.
-  This code change remains uncommitted pending maintainer approval. Numeric and image RMS tolerances
-  remain unchanged. FMM numeric, X-ray pixel and reduced-likelihood scientific differences still need
-  review, as do the unexplained nonnumeric text differences.
+  The correction was committed as `e05a3bd` and pushed to `nbtest` for a comparison-only Ceres retest.
+  Numeric and image RMS tolerances remain unchanged. FMM numeric, X-ray pixel and reduced-likelihood
+  scientific differences still need review, as do the unexplained nonnumeric text differences.
 
 ## Ceres image provenance acceptance (2026-12-16)
 
