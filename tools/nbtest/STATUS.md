@@ -13,10 +13,16 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   environment document and linear-regression reference, with no modified original notebook.
 - Source inspection confirms the FMM figures show ray paths and inferred/true velocity models; X-ray
   figures show inferred/true models and uncertainty; nonlinear's remaining image includes synthetic
-  observations. Their RMS failures cannot be dismissed as thumbnail rounding. Several text failures
-  involve explicit package-version output; the FMM inversion summary and reduced-likelihood result
-  text require inspection before any text-normalisation decision. A read-only Ceres text diff has
-  been requested. No tolerance or reference was changed based on this cross-environment result.
+  observations. Their RMS failures cannot be dismissed as thumbnail rounding. A read-only Ceres text
+  diff confirmed that the final printed version cells differ only in package versions: Ceres reports
+  cofi 0.2.12, NumPy 2.2.6, SciPy 1.17.1 and Matplotlib 3.11.2 versus the local reference's
+  editable cofi 0.2.12+19.gc0f3596, NumPy 2.5.5, SciPy 1.18.1 and Matplotlib 3.10.8.
+  These differences are already recorded in environment provenance but currently count as output
+  differences. In contrast, FMM's objective sequence and inferred model values change, and the
+  reduced-likelihood fitted values change with a `Success: True` versus `False` result. The latter
+  reference has older, incomplete editable-cofi provenance. No tolerance or reference was changed
+  based on this cross-environment result; version-only output handling and scientific comparison
+  need separate decisions.
 - A comparison-only check of the successful Ceres staged copies against four committed references returned
   `0 pass, 4 changed, 0 no-ref` (exit 1). It used the configured different-environment limits
   `rtol=1e-3`, `atol=1e-8` and image RMS 10. Git status still showed only the uncommitted Ceres environment
