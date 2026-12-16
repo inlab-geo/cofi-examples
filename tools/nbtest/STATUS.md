@@ -2,8 +2,13 @@
 
 Last updated: 2026-12-16. Update this file whenever work is done or a decision is made.
 
-## Side-by-side figure review (2026-12-16; local implementation)
+## Side-by-side figure review (2026-12-16; Ceres accepted)
 
+- Ceres pulled `38b85bc` and ran `validate --images` on saved X-ray and nonlinear staged notebooks.
+  The command returned the expected validation exit 1, produced four figure pairs for each notebook,
+  and printed their ignored `index.md` paths. X-ray remains changed by four image RMS exceedances;
+  nonlinear remains changed by one. Git status showed no new tracked changes or modified originals.
+  Visual interpretation is pending access to the two requested Ceres panel files.
 - Added optional `validate --images` output under ignored `tools/nbtest/diffs/<notebook>/`. For each changed
   notebook it writes an index and one panel per paired figure: reference, staged, and amplified visible
   difference with alpha differences shown in red. Small thumbnail drift is aligned as in the comparator.
@@ -12,7 +17,8 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
 - A changed local Neighpy example produced ten panels and the expected nonzero comparison exit. A local
   visual inspection showed the panel rendered correctly. A temporary-root FMM check produced three panels
   and confirmed that the original and staged notebook hashes were unchanged. Six focused tests pass,
-  including alpha-only and small-drift panel behavior. Ceres has not tested this option.
+  including alpha-only and small-drift panel behavior. Ceres subsequently generated the review panels
+  as recorded above.
 - Code and focused tests were committed as `7d9610f` and pushed to `nbtest` with the design and README.
   Ceres can now use the option on its existing staged notebooks without rerunning them.
 
