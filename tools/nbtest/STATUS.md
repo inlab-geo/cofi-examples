@@ -13,8 +13,8 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   visual inspection showed the panel rendered correctly. A temporary-root FMM check produced three panels
   and confirmed that the original and staged notebook hashes were unchanged. Six focused tests pass,
   including alpha-only and small-drift panel behavior. Ceres has not tested this option.
-- Code, tests and README changes are local. The design and status documentation are committed as required;
-  the option needs the maintainer's explicit code-commit/push approval before Ceres can review its figures.
+- Code and focused tests were committed as `7d9610f` and pushed to `nbtest` with the design and README.
+  Ceres can now use the option on its existing staged notebooks without rerunning them.
 
 ## Version-only output handling (2026-12-16; Ceres accepted)
 
