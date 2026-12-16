@@ -2,6 +2,24 @@
 
 Last updated: 2026-12-16. Update this file whenever work is done or a decision is made.
 
+## Ceres cross-environment comparison pilot (2026-12-16; diagnosis open)
+
+- A comparison-only check of the successful Ceres staged copies against four committed references returned
+  `0 pass, 4 changed, 0 no-ref` (exit 1). It used the configured different-environment limits
+  `rtol=1e-3`, `atol=1e-8` and image RMS 10. Git status still showed only the uncommitted Ceres environment
+  document and newly blessed linear-regression reference; no original notebook was changed.
+- FMM tomography had 11 differences: a comparison-image size change, six numeric exceedances (worst 145x)
+  and other text differences. X-ray tomography had five: four PNG RMS exceedances (13.15–15.93 versus 10)
+  and one text difference. Seeded nonlinear curve fitting had three: two comparison-image size changes and one
+  text difference. The older reduced-likelihood reference had 54: 43 numeric exceedances (worst 464x), six
+  PNG exceedances (worst 1.97x) and other differences. These are genuine `changed` statuses under the current
+  policy, not execution failures.
+- The comparator permits a one-pixel original figure-size drift, but can still call the result structural when
+  thumbnail rounding changes a 400-pixel comparison size. A local Pillow check reproduced that possibility
+  for the reference dimensions. Actual Ceres dimensions and the nonnumeric differences are being inspected
+  before deciding whether a narrowly scoped correction is justified. Numeric and image tolerances remain
+  unchanged; FMM and reduced-likelihood scientific changes require separate review.
+
 ## Ceres image provenance acceptance (2026-12-16)
 
 - The maintainer pulled `nbtest` at `94d660c` into the separate Ceres worktree and selected the existing
