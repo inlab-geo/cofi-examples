@@ -2,6 +2,20 @@
 
 Last updated: 2026-12-16. Update this file whenever work is done or a decision is made.
 
+## Side-by-side figure review (2026-12-16; local implementation)
+
+- Added optional `validate --images` output under ignored `tools/nbtest/diffs/<notebook>/`. For each changed
+  notebook it writes an index and one panel per paired figure: reference, staged, and amplified visible
+  difference with alpha differences shown in red. Small thumbnail drift is aligned as in the comparator.
+  The terminal and `REPORT.md` point to the index. Ordinary validation performs no image-review writes.
+  This is a review aid; the measured RMS result and structural checks still decide validation status.
+- A changed local Neighpy example produced ten panels and the expected nonzero comparison exit. A local
+  visual inspection showed the panel rendered correctly. A temporary-root FMM check produced three panels
+  and confirmed that the original and staged notebook hashes were unchanged. Six focused tests pass,
+  including alpha-only and small-drift panel behavior. Ceres has not tested this option.
+- Code, tests and README changes are local. The design and status documentation are committed as required;
+  the option needs the maintainer's explicit code-commit/push approval before Ceres can review its figures.
+
 ## Version-only output handling (2026-12-16; Ceres accepted)
 
 - Ceres pulled `e599364` and repeated comparison without executing notebooks. The watermark-only

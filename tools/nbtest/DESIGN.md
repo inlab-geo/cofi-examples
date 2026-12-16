@@ -251,16 +251,21 @@ pilot needs one. In-memory results that a notebook never exposes cannot be verif
 
 ## Reviewing and fixing failures
 
-`validate` writes into the staged notebook:
+The current `validate --images` option writes side-by-side reference, staged and amplified visible/alpha
+difference PNGs to ignored `tools/nbtest/diffs/<notebook>/`, with an `index.md` for review. It creates
+these only for changed notebooks requested in that validation and leaves the original, staged copy and
+reference unchanged. The panels cover all paired figures in that notebook so reviewers can see context.
+
+The following staged-notebook annotations remain a later design step:
 
 - a summary cell at the top listing problem cells;
 - a markdown cell directly above each problem cell: reference vs new values, figure RMS, links to reference and
   difference images in `diffs/`; JupyterLab alert styling (red = failed, amber = changed);
 - tags: `nbtest-annotation` on inserted cells, `nbtest-failed` / `nbtest-changed` on the problem cell.
 
-`REPORT.md` names the same cells (number, section heading, first line of code) and links to the staged notebook.
-Workflow: open `<name>.nbtest.ipynb`, fix and re-run cells, `./nbtest publish <nb>` (strips annotations, copies
-over the original), `./nbtest validate --run <nb>`.
+`REPORT.md` currently lists full output differences and links to generated figure panels when requested.
+The planned annotations must retain the staged copy's run hash and preserve the existing trust checks;
+they are not implemented yet.
 
 ## Running notebooks
 

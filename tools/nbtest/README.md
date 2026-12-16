@@ -147,6 +147,10 @@ comparing PNG pixels. It prints at most six representative differences per noteb
 the complete list in `REPORT.md`. Its final line separates `pass`, `changed` and `no-ref` counts and shows the
 validation exit code. The report names execution and validation targets, summaries and exit codes separately;
 `./nbtest report` rebuilds these from saved state. A successful execution may still have changed outputs.
+Use `./nbtest validate --images <notebook.ipynb>` to write side-by-side reference, staged and amplified
+difference PNGs for each paired figure in a changed notebook. The command prints an ignored
+`tools/nbtest/diffs/.../index.md` path and adds a link to `REPORT.md`. It does not change the notebooks or
+references; omit `--images` during routine comparison to avoid generating figures.
 Missing references are `no-ref`, meaning the notebook ran but no blessed reference exists for comparison.
 Differences beyond tolerance exit 1 in either environment. `--advisory` explicitly returns 0 for nonstructural
 content differences while still reporting them; missing references and structural changes always fail.
