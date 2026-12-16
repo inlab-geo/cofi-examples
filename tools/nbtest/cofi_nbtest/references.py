@@ -524,6 +524,21 @@ def _material_image_size_change(before: Any, after: Any) -> bool:
     return any(abs(old - new) > 1 for old, new in zip(before, after))
 
 
+def _small_thumbnail_drift(
+    before: Any, after: Any, old_thumb: Tuple[int, int], new_thumb: Tuple[int, int]
+) -> bool:
+    """Allow thumbnail rounding from a one-pixel original render drift."""
+    return (
+        isinstance(before, list)
+        and isinstance(after, list)
+        and len(before) == len(after) == 2
+        and all(isinstance(value, int) for value in before + after)
+        and before != after
+        and all(abs(old - new) <= 1 for old, new in zip(before, after))
+        and all(abs(old - new) <= 2 for old, new in zip(old_thumb, new_thumb))
+    )
+
+
 def _input_change_note(reference: Dict[str, Any], record: Dict[str, Any]) -> str | None:
     old, new = reference.get("inputs_sha256"), record.get("inputs_sha256")
     if not (isinstance(old, str) and isinstance(new, str)) or old == new:
@@ -641,19 +656,27 @@ def compare(
                         opened.load()
                         reference_image = opened.convert("RGBA")
                     candidate = images[right["image"]]
-                    if candidate.size != reference_image.size:
+                    align_thumbnail = candidate.size != reference_image.size and _small_thumbnail_drift(
+                        left.get("size"), right.get("size"), reference_image.size, candidate.size
+                    )
+                    if candidate.size != reference_image.size and not align_thumbnail:
                         differences.append(f"{prefix}: comparison image size changed")
                         structural = True
                     else:
                         # Compare what a white-backed viewer shows and alpha separately. RGB values
                         # in fully transparent pixels do not affect the visible image.
-                        white = Image.new("RGBA", candidate.size, (255, 255, 255, 255))
-                        shown_before = Image.alpha_composite(white, reference_image).convert("RGB")
-                        shown_after = Image.alpha_composite(white, candidate).convert("RGB")
+                        white_before = Image.new("RGBA", reference_image.size, (255, 255, 255, 255))
+                        white_after = Image.new("RGBA", candidate.size, (255, 255, 255, 255))
+                        shown_before = Image.alpha_composite(white_before, reference_image).convert("RGB")
+                        shown_after = Image.alpha_composite(white_after, candidate).convert("RGB")
+                        alpha_after = candidate.getchannel("A")
+                        if align_thumbnail:
+                            shown_after = shown_after.resize(reference_image.size, Image.Resampling.LANCZOS)
+                            alpha_after = alpha_after.resize(reference_image.size, Image.Resampling.LANCZOS)
                         channels = ImageStat.Stat(ImageChops.difference(shown_before, shown_after)).rms
                         rgb_rms = math.sqrt(sum(value * value for value in channels) / 3)
                         alpha_rms = ImageStat.Stat(ImageChops.difference(
-                            reference_image.getchannel("A"), candidate.getchannel("A")
+                            reference_image.getchannel("A"), alpha_after
                         )).rms[0]
                         rms = max(rgb_rms, alpha_rms)
                         if rms > image_limit:
