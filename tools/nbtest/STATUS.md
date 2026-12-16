@@ -14,9 +14,9 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   differences: extra scientific text, a version unsupported by the saved environment, a changed
   inversion result and a same-environment version change. Four focused unit checks passed. Existing
   local FMM, X-ray and nonlinear comparisons remain 3/3 pass. Numeric and image thresholds are unchanged.
-- Code and its focused tests are uncommitted pending the maintainer's explicit commit/push request.
-  Ceres has not tested this change. Its FMM, X-ray, nonlinear-figure and reduced-likelihood differences
-  remain open for scientific and visual review.
+- Code and focused tests were committed as `bee1d06` and pushed to `nbtest`. Ceres has not tested this
+  change. Its FMM, X-ray, nonlinear-figure and reduced-likelihood differences remain open for
+  scientific and visual review.
 
 ## Ceres cross-environment comparison pilot (2026-12-16; diagnosis open)
 
