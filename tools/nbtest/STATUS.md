@@ -2,13 +2,31 @@
 
 Last updated: 2026-12-16. Update this file whenever work is done or a decision is made.
 
+## Ceres image provenance acceptance (2026-12-16)
+
+- The maintainer pulled `nbtest` at `94d660c` into the separate Ceres worktree and selected the existing
+  rebuilt Fedora SIF. `./nbtest run @smoke` completed 7/7 notebooks in image mode with exit 0 in 1m32s,
+  environment `env-a4a1e25bbc65`. Side-effect inspection was available and reported no changes.
+- An independent host SHA-256 of the SIF matched the recorded container digest
+  `6439dd1bf3b313a8a78a184fa358b3ead362e6db3c86ebd30026970da0993f96`. For all seven notebooks,
+  the saved staged-file hashes, image mode, environment IDs and SIF digests matched state and notebook stamps.
+  The audit printed `provenance audit PASS`.
+- On Ceres, `linear_regression.ipynb` was blessed from the successful image run and immediately validated:
+  one pass, zero differences, exit 0. The acceptance shell exited 0. Git status showed only the new,
+  uncommitted Ceres environment document and reference folder; no original notebook was changed. These files
+  remain in the Ceres worktree for review.
+- The Ceres dashboard showed five active pointers (four tracked on `nbtest`, one new local pointer) and 39
+  missing references. Its one provenance warning belongs to the previously committed reduced-likelihood
+  reference, whose metadata says cofi came from a checkout with uncommitted or untracked files. It is separate
+  from this image run. The Step 3 Ceres acceptance gate is complete; whole-suite comparison and reference
+  coverage remain open.
+
 ## Terminal help grid (2026-12-16)
 
 - Top-level `./nbtest --help` and `-h` now show a width-aware command grid covering status, mode, environment,
   execution, validation, blessing and reports, plus the main options and target syntax. The list includes the
   launcher's `mode` command; per-command argparse help remains unchanged. Checked at default and 70-column
-  widths without loading notebook execution packages. The implementation is committed as `ec69d29`;
-  Ceres acceptance is unrelated and still pending.
+  widths without loading notebook execution packages. The implementation is committed as `ec69d29`.
 
 ## Local coverage and dashboard handoff (2026-12-16)
 
@@ -29,7 +47,7 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
 - `status --json` provides a schema-1, read-only machine handoff from the same assessment as the terminal
   dashboard: checkout commit, generated time, latest run and comparison counts, reference coverage, per-notebook
   outcomes and review reasons. It can be captured by the separate validation system later. No files or workflow
-  in that repository were changed, and the Ceres image acceptance remains pending.
+  in that repository were changed. The Ceres image acceptance subsequently passed as recorded above.
 - A comparison-only pass across all seven locally active pointers returned five matches and two changed
   stochastic linear-regression notebooks (Neighpy: 81 differences; sea level: 368). It took about one second,
   displayed a bounded preview, kept full differences in `REPORT.md`, and returned exit 1 as expected. The
@@ -44,9 +62,8 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
 - The four linear-regression reference pointers and snapshots in this worktree are experimental and remain
   uncommitted. Two repeated stochastic notebooks still differ; they need notebook-specific scientific checks
   before their reference changes are accepted. No original notebook was edited by this work.
-- The remaining Step 3 gate is an image-mode run and bless check in the separate Ceres `nbtest` worktree using
-  the existing Fedora SIF. The SIF will not be rebuilt for this gate. Afterward, review reference coverage and
-  the downstream validation dashboard handoff separately.
+- The Step 3 image-mode run and bless gate subsequently passed in the separate Ceres `nbtest` worktree using
+  the existing Fedora SIF. Review reference coverage and the downstream validation dashboard handoff separately.
 - Earlier dated sections below record findings at the time; references to code being uncommitted are historical.
 
 ## Step 3 provenance implementation (2026-12-14; local acceptance)
@@ -58,8 +75,8 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   path, size, nanosecond modification/change times, inode and device. The wrapper forwards the digest to the
   image. Run environment, state and staged metadata retain it; image blessing refuses changed bytes or older
   image runs without a recorded hash. The SIF hash remains outside the environment ID. Fake-image cache,
-  wrapper forwarding, stable-ID and blessing refusal/acceptance checks passed. A real Ceres SIF run and bless
-  remain the image acceptance gate; no image was built or changed here.
+  wrapper forwarding, stable-ID and blessing refusal/acceptance checks passed. The real Ceres SIF run and bless
+  subsequently passed on 2026-12-16; no image was built or changed here.
 - Editable cofi provenance now scopes Git inspection to the imported package directory. It records the current
   commit, up to 20 changed paths, their total count and a digest of the tracked diff plus nonignored untracked
   file contents. The digest enters the environment ID only when dirty. A temporary Git-repo check confirmed
@@ -164,11 +181,11 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
 
 1. Comparison hygiene and blocking cell-error handling are implemented and locally checked.
 2. Terminal execution, comparison and tolerance-distance results are implemented and locally checked.
-3. Image, dirty-source and input provenance are implemented and locally checked; run the Ceres image gate.
+3. Image, dirty-source and input provenance are implemented and checked locally; the Ceres image gate passed.
 4. Build reviewed reference coverage, using the four-notebook pilot to identify
    stochastic cases that need specific scientific checks.
 5. The versioned, read-only status JSON handoff is implemented locally. Integrating it into the separate
-   validation dashboard remains for that system's redesign and Ceres acceptance.
+   validation dashboard remains for that system's redesign.
 6. The terminal and report layout was reviewed with a two-notebook repeat; local reference changes now appear
    as review work. Revisit with wider reference coverage.
 
