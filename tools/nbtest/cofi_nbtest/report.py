@@ -161,6 +161,12 @@ def render_report(root: Path, state: Dict[str, Any]) -> str:
             severity = format_exceedance(result.get("severity", {}))
             if severity:
                 lines.append(f"  - Outside tolerance: {_escape(severity)}")
+            if result.get("image_review_path"):
+                folder = result["image_review_path"]
+                lines.append(
+                    f"  - Figure review: [{_escape(result.get('image_review_count'))} pairs]"
+                    f"(../../{folder}/index.md)"
+                )
             for difference in result.get("differences", []):
                 lines.append(f"  - {_escape(difference)}")
             for change in result.get("source_changes", []):

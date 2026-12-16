@@ -26,6 +26,7 @@ OPTIONS = (
     ("run --force", "Replace staged copies whose saved hashes cannot be trusted."),
     ("validate --strict", "Use the tighter same-environment tolerances."),
     ("validate --advisory", "Report content changes without failing; structural changes and missing references still fail."),
+    ("validate --images", "Write ignored reference, staged and difference figure previews."),
 )
 
 

@@ -345,6 +345,8 @@ def _cmd_validate(args: argparse.Namespace) -> int:
 
     try:
         from cofi_nbtest.references import ReferenceError, compare, reference_dir
+        if args.images:
+            from cofi_nbtest.image_review import write_image_reviews
     except ModuleNotFoundError as exc:
         if exc.name == "PIL":
             print("nbtest: validate requires Pillow in the selected Python environment", file=sys.stderr)
@@ -398,6 +400,10 @@ def _cmd_validate(args: argparse.Namespace) -> int:
                     "config_sha256": numeric.config_sha256,
                 },
             }
+            if args.images and status == "changed":
+                review_dir, image_count = write_image_reviews(ROOT, notebook, state)
+                results[relative]["image_review_path"] = review_dir.relative_to(ROOT).as_posix()
+                results[relative]["image_review_count"] = image_count
             context = "no reference" if same_environment is None else (
                 "reference environment" if same_environment else "different environment"
             )
@@ -419,6 +425,9 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             magnitude = format_exceedance(severity)
             if magnitude:
                 print(f"  outside tolerance: {magnitude}")
+            if args.images and status == "changed":
+                print(f"  image review: {results[relative]['image_review_path']}/index.md "
+                      f"({results[relative]['image_review_count']} figure pairs)")
             preview = _preview_differences(differences, preview_limit)
             if preview and status != "no-ref":
                 print("  representative differences:")
@@ -568,6 +577,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     validate.add_argument("--run", action="store_true", help="execute targets before comparing")
     validate.add_argument("--strict", action="store_true", help="use same-environment tolerances even when environments differ")
     validate.add_argument("--advisory", action="store_true", help="report content differences without failing (structural changes still fail)")
+    validate.add_argument("--images", action="store_true", help="write side-by-side figure reviews for changed notebooks")
     env = sub.add_parser("env", help="show the current environment and compare with references")
     detail = env.add_mutually_exclusive_group()
     detail.add_argument("--json", action="store_true", help="print the complete environment document")
