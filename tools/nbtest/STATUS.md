@@ -14,11 +14,16 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   text difference. The older reduced-likelihood reference had 54: 43 numeric exceedances (worst 464x), six
   PNG exceedances (worst 1.97x) and other differences. These are genuine `changed` statuses under the current
   policy, not execution failures.
-- The comparator permits a one-pixel original figure-size drift, but can still call the result structural when
-  thumbnail rounding changes a 400-pixel comparison size. A local Pillow check reproduced that possibility
-  for the reference dimensions. Actual Ceres dimensions and the nonnumeric differences are being inspected
-  before deciding whether a narrowly scoped correction is justified. Numeric and image tolerances remain
-  unchanged; FMM and reduced-likelihood scientific changes require separate review.
+- Ceres confirmed three FMM plots changed from 437x511 to 438x510 pixels, producing 342x400 versus
+  344x400 thumbnails. Two seeded nonlinear plots had one-pixel original and thumbnail drifts. The
+  comparator previously classified these thumbnails as structural despite its one-pixel original-size
+  allowance. A narrow code correction aligns the candidate thumbnail for an original drift of at most
+  one pixel and a thumbnail drift of at most two, then applies the existing visible RGB and alpha RMS
+  checks. Its local regression check passed the observed drift, a larger structural change and a
+  changed-pixel RMS failure; existing local FMM, X-ray and nonlinear references still passed 3/3.
+  This code change remains uncommitted pending maintainer approval. Numeric and image RMS tolerances
+  remain unchanged. FMM numeric, X-ray pixel and reduced-likelihood scientific differences still need
+  review, as do the unexplained nonnumeric text differences.
 
 ## Ceres image provenance acceptance (2026-12-16)
 
