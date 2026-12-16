@@ -2,8 +2,14 @@
 
 Last updated: 2026-12-16. Update this file whenever work is done or a decision is made.
 
-## Version-only output handling (2026-12-16; local implementation)
+## Version-only output handling (2026-12-16; Ceres accepted)
 
+- Ceres pulled `e599364` and repeated comparison without executing notebooks. The watermark-only
+  differences disappeared: FMM fell from 11 to 10 differences, X-ray from five to four, and nonlinear
+  curve fitting from two to one. Reduced likelihood still has 54 differences, including a changed
+  success flag and fitted values. Overall status remains `0 pass, 4 changed` (exit 1), correctly
+  preserving scientific and figure discrepancies. Git status on Ceres still shows only its uncommitted
+  environment document and one linear-regression reference, with no modified original notebook.
 - The Ceres text diff showed that final watermark cells report package versions already recorded in
   each environment document. A narrow local comparator change exempts a cross-environment stdout cell
   only when its unchanged source emits package-version lines matching both saved environment records
@@ -14,9 +20,10 @@ Last updated: 2026-12-16. Update this file whenever work is done or a decision i
   differences: extra scientific text, a version unsupported by the saved environment, a changed
   inversion result and a same-environment version change. Four focused unit checks passed. Existing
   local FMM, X-ray and nonlinear comparisons remain 3/3 pass. Numeric and image thresholds are unchanged.
-- Code and focused tests were committed as `bee1d06` and pushed to `nbtest`. Ceres has not tested this
-  change. Its FMM, X-ray, nonlinear-figure and reduced-likelihood differences remain open for
-  scientific and visual review.
+- Code and focused tests were committed as `bee1d06` and pushed to `nbtest`; the comparison-only
+  Ceres acceptance above passed. Its FMM, X-ray, nonlinear-figure and reduced-likelihood differences
+  remain open for scientific and visual review. The next useful output is a visual side-by-side view
+  of the flagged figures, starting with X-ray and nonlinear curve fitting.
 
 ## Ceres cross-environment comparison pilot (2026-12-16; diagnosis open)
 
