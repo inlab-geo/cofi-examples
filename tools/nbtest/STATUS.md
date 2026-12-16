@@ -2,6 +2,22 @@
 
 Last updated: 2026-12-16. Update this file whenever work is done or a decision is made.
 
+## Version-only output handling (2026-12-16; local implementation)
+
+- The Ceres text diff showed that final watermark cells report package versions already recorded in
+  each environment document. A narrow local comparator change exempts a cross-environment stdout cell
+  only when its unchanged source emits package-version lines matching both saved environment records
+  with the same package names and order. The raw reference and staged outputs remain intact; `env --diff`
+  exposes the environment changes. An absent, stale or malformed staged environment document leaves
+  the ordinary text comparison active. Same-environment version changes remain differences.
+- A temporary-root FMM reference check passed the version-only case and kept four negative cases as
+  differences: extra scientific text, a version unsupported by the saved environment, a changed
+  inversion result and a same-environment version change. Four focused unit checks passed. Existing
+  local FMM, X-ray and nonlinear comparisons remain 3/3 pass. Numeric and image thresholds are unchanged.
+- Code and its focused tests are uncommitted pending the maintainer's explicit commit/push request.
+  Ceres has not tested this change. Its FMM, X-ray, nonlinear-figure and reduced-likelihood differences
+  remain open for scientific and visual review.
+
 ## Ceres cross-environment comparison pilot (2026-12-16; diagnosis open)
 
 - Ceres pulled `d261cc2` and reran comparison only against the same four staged notebooks. The
