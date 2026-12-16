@@ -539,6 +539,35 @@ def _small_thumbnail_drift(
     )
 
 
+def _environment_version_lines(
+    outputs: List[Dict[str, Any]], environment: Dict[str, Any]
+) -> List[str] | None:
+    """Recognise stdout that contains only versions recorded in this environment."""
+    if not outputs or any(item.get("type") != "stream" or item.get("name") != "stdout" for item in outputs):
+        return None
+    lines = "".join(str(item.get("text", "")) for item in outputs).splitlines()
+    if not lines:
+        return None
+    packages = environment.get("packages", {})
+    cofi = environment.get("cofi", {})
+    if not isinstance(packages, dict) or not isinstance(cofi, dict):
+        return None
+    names: List[str] = []
+    for line in lines:
+        name, separator, version = line.partition(" ")
+        if not separator or not name or not version or name in names:
+            return None
+        if name == "cofi":
+            expected = cofi.get("version")
+        else:
+            package = packages.get(name)
+            expected = package.get("version") if isinstance(package, dict) else None
+        if not isinstance(expected, str) or version != expected:
+            return None
+        names.append(name)
+    return names
+
+
 def _input_change_note(reference: Dict[str, Any], record: Dict[str, Any]) -> str | None:
     old, new = reference.get("inputs_sha256"), record.get("inputs_sha256")
     if not (isinstance(old, str) and isinstance(new, str)) or old == new:
@@ -571,6 +600,12 @@ def compare(
         or saved_environment.get("environment_id") != metadata.get("environment_id")
     ):
         raise ReferenceError(f"{snapshot}: reference provenance is inconsistent")
+    try:
+        staged_environment = _json(root / "tools/nbtest/state/environment.json")
+    except ReferenceError:
+        staged_environment = {}
+    if staged_environment.get("environment_id") != record["environment_id"]:
+        staged_environment = {}
     current, images = extract(notebook)
     previous = saved.get("cells")
     if not isinstance(previous, list):
@@ -596,6 +631,16 @@ def compare(
             source_changes.append(f"{label}: code source changed")
         before = _comparison_outputs(old.get("outputs", []))
         after = _comparison_outputs(new["outputs"])
+        version_only = False
+        if (
+            not same_environment
+            and old.get("source_sha256") == new["source_sha256"]
+            and len(before) == len(after)
+        ):
+            old_versions = _environment_version_lines(before, saved_environment)
+            version_only = old_versions is not None and old_versions == _environment_version_lines(
+                after, staged_environment
+            )
         if len(before) != len(after):
             differences.append(f"{label}: output count {len(after)} differs from {len(before)}")
             structural = True
@@ -634,7 +679,7 @@ def compare(
                 and str(left.get("text", "")).startswith("<IPython.core.display.Markdown object")
                 and str(right.get("text", "")).startswith("<IPython.core.display.Markdown object")
             )
-            if not duplicate_text:
+            if not duplicate_text and not version_only:
                 left_text, right_text = str(left.get("text", "")), str(right.get("text", ""))
                 widget = "application/vnd.jupyter.widget-view+json"
                 left_progress = _progress_frames(left_text) if widget in old_mime else None
