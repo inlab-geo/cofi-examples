@@ -1,0 +1,8 @@
+title: Which second head reading distinguishes two hydraulic conductivities?
+application domain: CoFI Examples -> EARTH SCIENCES -> Hydrogeology -> Hydraulic conductivity
+description: Test what a well record and a vertical falling-head measurement can identify under bounded error.
+method:
+  slug_identifiability.ipynb:
+    description: Compare positive two-parameter fits with physical intervals and an exact ambiguity.
+    methods:
+    - CoFI -> Parameter estimation -> Optimization -> Non linear -> scipy.optimize.least_squares -> trf
